@@ -57,11 +57,13 @@ export function useServerPicker() {
     }
   }, [pairing.error, manual]);
 
+  // Remote-first: paired computers come first; the built-in local agent is a
+  // secondary fallback entry (offline / no PC around).
   const entries: ServerEntry[] = [
+    ...servers.filter(s => !s.local).map(s => ({id: s.id, name: s.name, meta: hostOf(s.baseUrl), local: false})),
     ...(isLocalKernelAvailable()
       ? [{id: LOCAL_SERVER_ID, name: localName, meta: tr('server_local_meta'), local: true}]
       : []),
-    ...servers.filter(s => !s.local).map(s => ({id: s.id, name: s.name, meta: hostOf(s.baseUrl), local: false})),
   ];
 
   const select = async (id: string) => {

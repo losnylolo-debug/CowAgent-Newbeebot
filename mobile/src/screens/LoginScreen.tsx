@@ -2,7 +2,6 @@ import {
   faCertificate,
   faChevronLeft,
   faCircleCheck,
-  faDesktop,
   faKeyboard,
   faQrcode,
   faTrashCan,
@@ -268,20 +267,21 @@ export function LoginScreen() {
             <Image source={logo} style={styles.logo} />
             <Text style={styles.eyebrow}>COWAGENT</Text>
             <Text style={styles.title}>{tr('connect_welcome_title')}</Text>
-            <Text style={styles.lead}>{local ? tr('connect_welcome_lead') : tr('connect_welcome_lead_remote')}</Text>
+            <Text style={styles.lead}>{tr('connect_welcome_lead_remote')}</Text>
 
             {errorBox}
 
             <View style={styles.spacer} />
+            {/* Remote-first: the phone is the review & remote-control companion of a PC. */}
             <Pressable
               accessibilityRole="button"
               disabled={busy}
-              onPress={() => go(local ? 'local' : 'remote')}
+              onPress={() => go('remote')}
               style={({pressed}) => [styles.button, styles.nextButton, pressed && styles.buttonPressed]}>
-              {pending || (!local && pairing.busy) ? (
+              {pairing.busy ? (
                 <ActivityIndicator color={t.onAccent} />
               ) : (
-                <Text style={styles.buttonText}>{local ? tr('connect_start') : tr('connect_pc_title')}</Text>
+                <Text style={styles.buttonText}>{tr('connect_pc_title')}</Text>
               )}
             </Pressable>
             {local && (
@@ -289,14 +289,14 @@ export function LoginScreen() {
                 accessibilityRole="button"
                 hitSlop={8}
                 disabled={busy}
-                onPress={() => go('remote')}
+                onPress={() => go('local')}
                 style={styles.remoteLink}>
-                {pairing.busy ? (
+                {pending ? (
                   <ActivityIndicator color={t.t3} />
                 ) : (
                   <>
-                    <Icon icon={faDesktop} size={13} color={t.t2} />
-                    <Text style={styles.remoteLinkText}>{tr('connect_remote_link')}</Text>
+                    <Icon icon={faKeyboard} size={13} color={t.t2} />
+                    <Text style={styles.remoteLinkText}>{tr('connect_local_link')}</Text>
                   </>
                 )}
               </Pressable>
