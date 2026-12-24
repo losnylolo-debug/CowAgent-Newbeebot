@@ -124,9 +124,14 @@ config.win = { ...config.win, signtoolOptions: { sign: customSign, signingHashAl
 // put it on the backend's PATH (shutil.which("rg") -> fast rg backend instead
 // of the slow PowerShell fallback). Declared here, not in package.json, so the
 // macOS build (which never creates resources/bin) never references it.
+// Also ships the bundled node.exe (used by skills/scripts that are plain
+// JavaScript, e.g. the Inferway video-generation skill) and opencode.exe
+// (the OpenCode CLI behind the built-in "OpenCode 编程" external Agent).
 config.extraResources = [
   ...(config.extraResources || []),
-  { from: 'resources/bin', to: 'bin', filter: ['rg.exe'] },
+  { from: 'resources/bin', to: 'bin', filter: ['rg.exe', 'node.exe', 'opencode.exe'] },
+  // Keep the upstream MIT license text inside the installed app.
+  { from: '../LICENSE', to: 'LICENSE' },
 ]
 
 module.exports = config

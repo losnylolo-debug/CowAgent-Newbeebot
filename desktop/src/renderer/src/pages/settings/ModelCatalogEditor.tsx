@@ -4,6 +4,7 @@ import { t, tf } from '../../i18n'
 import type { ModelCapability, ModelCatalogEntry, ModelProvider } from '../../types'
 import { TextInput } from './primitives'
 import { apiClient } from '../../api/client'
+import { INFERWAY_TIER_META, fmtCny, getInferwayModel } from '../../lib/inferwayCatalog'
 
 // The per-provider model catalog editor, embedded as a collapsible advanced
 // section inside the vendor / custom-provider modals. It mirrors the web
@@ -320,6 +321,28 @@ export const ModelCatalogEditor: React.FC<ModelCatalogEditorProps> = ({
                         <Trash2 size={12} />
                       </button>
                     </div>
+                    {(() => {
+                      const meta = getInferwayModel(row.name)
+                      if (!meta) return null
+                      return (
+                        <div className="mb-2 rounded-md bg-surface px-2 py-1.5 text-[10px] leading-relaxed text-content-tertiary border border-default">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`px-1.5 py-px rounded-full text-[10px] font-medium border leading-4 ${
+                                INFERWAY_TIER_META[meta.tier].badgeClass
+                              }`}
+                            >
+                              {meta.tierLabel}
+                            </span>
+                            <span className="text-content-secondary">适合：{meta.useCases.join(' / ')}</span>
+                          </div>
+                          <div className="mt-1">
+                            输入 {fmtCny(meta.inputCny)} · 输出 {fmtCny(meta.outputCny)} / 百万 tokens
+                            {meta.discount ? '（上线特惠）' : ''} · 上下文 {meta.context} · 最大输出 {meta.maxOutput}
+                          </div>
+                        </div>
+                      )
+                    })()}
                     <div className="flex flex-wrap gap-1.5 mb-2">
                       {CAPABILITIES.map((cap) => (
                         <CapTag

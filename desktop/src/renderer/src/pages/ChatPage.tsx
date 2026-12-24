@@ -6,6 +6,7 @@ import {
   Clock,
   Code2,
   BookOpen,
+  CreditCard,
   Puzzle,
   Terminal,
   type LucideIcon,
@@ -25,10 +26,12 @@ import { useChatStore } from '../store/chatStore'
 import { useMessageQueueStore } from '../store/messageQueueStore'
 import { useSessionStore, sessionOwner } from '../store/sessionStore'
 import { useAgentStore } from '../store/agentStore'
+import NewbeeOrb from '../components/NewbeeOrb'
 import { useWorkspaceStore } from '../store/workspaceStore'
 import { startNewChat } from '../lib/newChat'
 import { stopSpeech } from '../lib/speech'
 import { CONFIG_FIELD_MAX_TOKENS, focusConfigField } from '../lib/configFocus'
+import { INFERWAY_RECHARGE_URL } from '../lib/inferwayCatalog'
 import { followingAfterUserScroll, shouldApplyBottomScroll, shouldFollowContentChange, shouldShowScrollToBottom } from '../lib/chatScroll'
 
 interface ChatPageProps {
@@ -512,17 +515,29 @@ const ChatPage: React.FC<ChatPageProps> = ({ baseUrl }) => {
 
         {isEmpty ? (
           <div data-home className="chat-home flex flex-col items-center justify-center h-full px-6 py-12">
-            <div className="theme-logo w-16 h-16 rounded-2xl mb-5 shadow-md overflow-hidden">
-              {product.slots?.HomeLogo ? (
-                <product.slots.HomeLogo />
-              ) : (
-                <img src="./logo.jpg" alt="CowAgent" className="block w-full h-full" />
-              )}
+            <div className="w-16 h-16 mb-5 flex items-center justify-center">
+              {product.slots?.HomeLogo ? <product.slots.HomeLogo /> : <NewbeeOrb size={64} />}
             </div>
             <h1 className="text-xl font-semibold text-content mb-2">{t('chat_welcome')}</h1>
-            <p className="text-content-tertiary text-sm text-center max-w-md mb-8 leading-relaxed whitespace-pre-line">
+            <p className="text-content-tertiary text-sm text-center max-w-md mb-4 leading-relaxed whitespace-pre-line">
               {t('welcome_subtitle')}
             </p>
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-7">
+              <button
+                type="button"
+                onClick={() => navigate('/guide')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-default bg-surface text-content-secondary hover:border-accent hover:text-accent cursor-pointer transition-colors"
+              >
+                <BookOpen size={13} /> 新手指南
+              </button>
+              <button
+                type="button"
+                onClick={() => window.open(INFERWAY_RECHARGE_URL, '_blank', 'noopener,noreferrer')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-amber-500/30 bg-gradient-to-r from-rose-500/10 via-amber-500/10 to-emerald-500/10 text-content-secondary hover:border-amber-500/60 cursor-pointer transition-colors"
+              >
+                <CreditCard size={13} className="text-rose-600 dark:text-rose-300" /> Inferway 充值直达
+              </button>
+            </div>
 
             {suggestions.length > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full max-w-2xl">

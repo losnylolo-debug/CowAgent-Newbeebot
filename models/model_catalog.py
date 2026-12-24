@@ -365,3 +365,62 @@ def resolve_model_meta(provider_id, model_name) -> dict:
         if entry.get("name") == name:
             return entry
     return {}
+
+
+def ensure_inferway_catalog(custom_providers) -> None:
+    """Seed friendly aliases, capability tags and context budgets for the
+    bundled Inferway models.
+
+    Runs on every start but only adds missing models or fills empty metadata
+    fields, so anything the user edited in the Models tab wins. Best-effort:
+    a failure here must never block startup.
+    """
+    try:
+        from models.inferway_catalog_seed import INFERWAY_MODEL_SEED
+    except Exception:
+        return
+    pids = []
+    for p in custom_providers or []:
+        if not isinstance(p, dict):
+            continue
+        pid = str(p.get("id") or "").strip()
+        base = str(p.get("api_base") or "").lower()
+        if pid and "inferway.ai" in base:
+            pids.append(f"custom:{pid}")
+    if not pids:
+        return
+    try:
+        with _store_lock:
+            store = _read_store()
+            changed = False
+            for pid in pids:
+                doc = store["providers"].get(pid) or {"overrides": [], "hidden": []}
+                overrides = doc.setdefault("overrides", [])
+                existing = {e.get("name"): e for e in overrides}
+                for raw in INFERWAY_MODEL_SEED:
+                    try:
+                        entry = normalize_entry(raw)
+                    except Exception:
+                        continue
+                    cur = existing.get(entry["name"])
+                    if cur is None:
+                        overrides.append(entry)
+                        existing[entry["name"]] = entry
+                        changed = True
+                        continue
+                    for key in ("alias", "context_window", "max_output_tokens"):
+                        if key in entry and not cur.get(key):
+                            cur[key] = entry[key]
+                            changed = True
+                    # Earlier builds seeded every text model as text-only; add
+                    # the vision tag now that the catalog knows the modalities.
+                    if "vision" in entry.get("capabilities", []) and set(cur.get("capabilities") or []) == {"text"}:
+                        cur["capabilities"] = list(entry["capabilities"])
+                        changed = True
+                store["providers"][pid] = doc
+            if changed:
+                _write_store(store)
+                _invalidate()
+                logger.info(f"[ModelCatalog] seeded Inferway catalog for {', '.join(pids)}")
+    except Exception as e:
+        logger.warning(f"[ModelCatalog] failed to seed Inferway catalog: {e}")

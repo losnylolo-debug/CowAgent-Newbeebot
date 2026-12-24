@@ -28,8 +28,9 @@
  * foreign shell with the backend PyInstaller just built for the host. The arch
  * has to come from the CLI, one per CI job.
  */
-const { execFileSync } = require('child_process')
+const { execFileSync, spawn } = require('child_process')
 const fs = require('fs')
+const os = require('os')
 const path = require('path')
 
 const config = require('./package.json').build
@@ -73,6 +74,20 @@ function collectBackendBinaries() {
   return rels
 }
 
+// Bundle helper CLIs placed in resources/bin by the build script (node for the
+// video skill, opencode for the OpenCode Agent, rg for fast file search) plus
+// the upstream MIT license. macOS uses this config; Windows uses
+// electron-builder.win.js which adds the same files with .exe names.
+config.extraResources = [
+  ...(config.extraResources || []),
+  {
+    from: 'resources/bin',
+    to: 'bin',
+    filter: process.platform === 'darwin' ? ['rg', 'node', 'opencode'] : ['rg.exe', 'node.exe', 'opencode.exe'],
+  },
+  { from: '../LICENSE', to: 'LICENSE' },
+]
+
 if (process.platform === 'darwin') {
   const binaries = collectBackendBinaries()
   console.log(`[electron-builder.js] injecting ${binaries.length} backend binaries into mac.binaries`)
@@ -83,6 +98,89 @@ if (process.platform === 'darwin') {
   // the signed dmg. The dmg is code-signed and hardened-runtime enabled here,
   // so it only needs the notarization ticket stapled afterwards.
   config.mac = { ...config.mac, binaries, notarize: false }
+
+  // Build-time smoke test on the macOS runner: verify the packaged app really
+  // carries every helper binary, then start the bundled Python backend from
+  // inside the .app and wait until it answers /api/health. This runs on the
+  // real target OS, so a wrong arch or missing dylib fails the build instead
+  // of shipping a broken installer.
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  const smokeTestApp = async (appOutDir) => {
+    const appDir = path.join(appOutDir, `${config.productName}.app`)
+    const res = path.join(appDir, 'Contents', 'Resources')
+    const exe = path.join(res, 'backend', 'cowagent-backend', 'cowagent-backend')
+    const required = [
+      exe,
+      path.join(res, 'bin', 'node'),
+      path.join(res, 'bin', 'rg'),
+      path.join(res, 'bin', 'opencode'),
+      path.join(appDir, 'Contents', 'Info.plist'),
+    ]
+    for (const p of required) {
+      if (!fs.existsSync(p)) throw new Error(`[smoke] packaged file missing: ${p}`)
+    }
+    const arch = execFileSync('lipo', ['-archs', exe], { encoding: 'utf8' }).trim()
+    console.log(`[smoke] packaged backend arch: ${arch}`)
+    console.log(`[smoke] app bundle: ${appDir}`)
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'newbee-smoke-'))
+    const port = 21000 + Math.floor(Math.random() * 15000)
+    const logs = []
+    const child = spawn(exe, [], {
+      cwd: tmp,
+      env: {
+        ...process.env,
+        PYTHONUNBUFFERED: '1',
+        COW_DESKTOP: '1',
+        COW_DATA_DIR: tmp,
+        COW_WEB_PORT: String(port),
+        COW_DESKTOP_TOKEN: 'smoke-token',
+        COW_CLIENT_VERSION: '2.5.0',
+        COW_APP_NAME: 'Newbeebot',
+        COW_CLIENT_SOURCE: 'inferway',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    child.stdout.on('data', (d) => logs.push(String(d)))
+    child.stderr.on('data', (d) => logs.push(String(d)))
+    let healthy = false
+    let lastErr = ''
+    for (let i = 0; i < 120; i++) {
+      if (child.exitCode !== null) {
+        lastErr = `backend exited early with code ${child.exitCode}`
+        break
+      }
+      try {
+        const r = await fetch(`http://127.0.0.1:${port}/api/health`)
+        if (r.ok) {
+          const body = await r.text()
+          console.log(`[smoke] /api/health -> ${r.status} ${body.slice(0, 180)}`)
+          healthy = true
+          break
+        }
+        lastErr = `HTTP ${r.status}`
+      } catch (err) {
+        lastErr = err.message
+      }
+      await sleep(1000)
+    }
+    try {
+      child.kill('SIGTERM')
+    } catch {}
+    await sleep(1000)
+    try {
+      child.kill('SIGKILL')
+    } catch {}
+    fs.rmSync(tmp, { recursive: true, force: true })
+    if (!healthy) {
+      console.error('[smoke] backend log tail:\n' + logs.join('').slice(-5000))
+      throw new Error(`[smoke] packaged backend did not become healthy on macOS: ${lastErr}`)
+    }
+    console.log('[smoke] PASS: packaged Newbeebot backend started and answered /api/health on macOS')
+  }
+  config.afterPack = async (context) => {
+    if (context.electronPlatformName !== 'darwin') return
+    await smokeTestApp(context.appOutDir)
+  }
 }
 
 module.exports = config

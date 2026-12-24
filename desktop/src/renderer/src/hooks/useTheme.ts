@@ -3,6 +3,7 @@ import {
   BUILTIN_THEME_IDS,
   COLOR_KEYS,
   DEFAULT_THEME_ID,
+  FESTIVE_THEME_ID,
   getAllThemes,
   getTheme,
   registerRuntimeThemes,
@@ -36,7 +37,12 @@ function readStoredPref(): ThemePref {
 }
 
 function readStoredThemeId(): string {
-  return localStorage.getItem(THEME_ID_KEY) || DEFAULT_THEME_ID
+  const stored = localStorage.getItem(THEME_ID_KEY)
+  // This build ships the festive Christmas / New Year look by default. A user
+  // who never picked a theme (or left the plain default) gets it automatically;
+  // an explicit non-default pick (Ocean, Clay, custom...) is respected.
+  if (!stored || stored === DEFAULT_THEME_ID) return FESTIVE_THEME_ID
+  return stored
 }
 
 // Whether the user has ever explicitly chosen a theme. Used so a bundled

@@ -1,3 +1,12 @@
+> **Newbeebot 2.5.0 中文定制版（基于 CowAgent，MIT）**
+>
+> 本仓库是 [zhayujie/CowAgent](https://github.com/zhayujie/CowAgent) 的定制发行版，遵循上游 MIT License，保留原版权与许可声明（见 `LICENSE` 与 `NOTICE.md`）。产品名改为 **Newbeebot**，内置 Inferway（国内直连、支付宝充值）、4 个按用途分类的 Agent、27 个模型的能力/场景/价格标注、防误选确认、圣诞新年主题与飘雪、动态助手图标、图文使用指南。
+>
+> - Windows 安装包：见 [Releases](https://github.com/losnylolo-debug/CowAgent/releases)
+> - 定制说明：见 [NOTICE.md](./NOTICE.md)
+> - 图文指南：应用内左侧「管理 → 使用指南」
+> - 注册/充值（支持支付宝）：https://inferway.ai/r/C8EJGF7G
+
 <p align="center"><img src="https://github.com/user-attachments/assets/eca9a9ec-8534-4615-9e0f-96c5ac1d10a3" alt="CowAgent" width="420" /></p>
 
 <p align="center">

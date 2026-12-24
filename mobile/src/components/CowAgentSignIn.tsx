@@ -128,7 +128,7 @@ export function useCowAgentSignIn(
     cowagentLogin('start', {
       ...(apiBase ? {api_base: apiBase} : {}),
       use_for_chat: true,
-      name: `CowAgent · ${system}`,
+      name: `Newbeebot · ${system}`,
       platform: Platform.OS,
       app_version: appVersion,
     }).then(handle, fail);

@@ -3,6 +3,7 @@ import { product } from '@product'
 import apiClient from '../api/client'
 import type { AgentProfile } from '../types'
 import { useAgentStore, findAgent } from '../store/agentStore'
+import NewbeeOrb from './NewbeeOrb'
 
 /**
  * An Agent's face: its uploaded image when it has one, else a tinted disc with
@@ -86,13 +87,24 @@ const AgentAvatar: React.FC<AgentAvatarProps> = ({ agent, size = 32, className =
         </div>
       )
     }
+    return <NewbeeOrb size={size} quiet={size < 22} className={className} />
+  }
+
+  // The other built-in Agents wear hue-shifted versions of the same animated
+  // orb (teal for uncensored, violet for video, sky for OpenCode) so the
+  // roster reads as one Newbeebot family while staying easy to tell apart.
+  const BUILTIN_ORB_HUES: Record<string, number> = {
+    uncensored: 135,
+    video: 225,
+    opencode: 190,
+  }
+  if (!hasImage && agent && BUILTIN_ORB_HUES[agent.id] != null) {
     return (
-      <img
-        src="./logo.jpg"
-        alt={agent?.name || 'CowAgent'}
-        draggable={false}
-        style={px}
-        className={`${radius} object-cover flex-shrink-0 ${className}`}
+      <NewbeeOrb
+        size={size}
+        hue={BUILTIN_ORB_HUES[agent.id]}
+        quiet={size < 22}
+        className={className}
       />
     )
   }

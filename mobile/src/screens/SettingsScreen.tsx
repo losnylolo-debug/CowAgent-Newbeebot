@@ -50,7 +50,7 @@ const LANGS: {key: Lang; label: string}[] = [
 
 const PERMISSION_ORDER = Object.keys(PERMISSION_META) as PermissionMode[];
 
-const REPO_URL = 'https://github.com/zhayujie/CowAgent';
+const REPO_URL = 'https://github.com/losnylolo-debug/CowAgent';
 
 export function SettingsScreen({navigation}: Props) {
   const t = useTheme();

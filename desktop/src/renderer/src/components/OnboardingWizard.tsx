@@ -22,7 +22,7 @@ interface OnboardingWizardProps {
 }
 
 const TOTAL_STEPS = 2
-const DEFAULT_AGENT_NAME = 'CowAgent'
+const DEFAULT_AGENT_NAME = 'Newbeebot'
 const PERSONALITY_KEYS = [
   'onboarding_persona_style_pro',
   'onboarding_persona_style_fun',

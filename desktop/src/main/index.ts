@@ -143,7 +143,7 @@ initDesktopLogging()
 // Force the product name so the Dock/menu shows the app name even in dev mode,
 // where the default Electron binary would otherwise report "Electron". The name
 // can be overridden by the bundled app-config (appName); defaults to CowAgent.
-app.setName(loadAppConfig()?.appName || 'CowAgent')
+app.setName(loadAppConfig()?.appName || 'Newbeebot')
   // The web layer may have overridden the name at runtime. Re-apply it here,
   // before app.getPath('userData') is read anywhere, since setName moves it.
 applyCachedAppName()
@@ -152,7 +152,7 @@ applyCachedAppName()
 // they are silently dropped. Harmless on macOS/Linux.
 if (process.platform === 'win32') {
   // Must match the installer's appId, which stamps it on the shortcuts.
-  app.setAppUserModelId(loadAppConfig()?.appUserModelId || 'com.cowagent.desktop')
+  app.setAppUserModelId(loadAppConfig()?.appUserModelId || 'com.newbeebot.desktop')
 }
 
 let mainWindow: BrowserWindow | null = null

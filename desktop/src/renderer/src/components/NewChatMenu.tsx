@@ -6,6 +6,23 @@ import { Modal, Btn } from '../pages/settings/primitives'
 import { useAgentStore, selectMultiAgent, enabledDefaultFirst } from '../store/agentStore'
 import { startNewChat, startTeamChat } from '../lib/newChat'
 import { useWorkspaceStore } from '../store/workspaceStore'
+import { getAgentDisplayMeta, type AgentDisplayMeta } from '../lib/inferwayCatalog'
+
+const agentBadgeClass = (tone: AgentDisplayMeta['tone'], primary: boolean): string => {
+  if (!primary) return 'bg-surface-2 text-content-tertiary border-transparent'
+  switch (tone) {
+    case 'value':
+      return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+    case 'free':
+      return 'bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25'
+    case 'video':
+      return 'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25'
+    case 'code':
+      return 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25'
+    default:
+      return 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25'
+  }
+}
 
 interface NewChatMenuProps {
   /** Renders the trigger. `onClick` opens the menu in multi-Agent mode and
@@ -73,24 +90,66 @@ const NewChatMenu: React.FC<NewChatMenuProps> = ({ children, align = 'start', pl
 
       {open && (
         <div
-          className={`absolute z-40 w-60 rounded-xl border border-default bg-elevated shadow-xl p-1.5 ${
+          className={`absolute z-40 w-[380px] max-w-[calc(100vw-24px)] max-h-[70vh] overflow-y-auto rounded-xl border border-default bg-elevated shadow-xl p-1.5 ${
             placement === 'above' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
           } ${align === 'end' ? 'right-0' : 'left-0'}`}
         >
-          <div className="px-2 py-1.5 text-[11px] font-medium text-content-tertiary uppercase tracking-wide">
-            {t('new_chat_pick_agent')}
+          <div className="flex items-center justify-between gap-2 px-2 py-1.5">
+            <span className="text-[11px] font-medium text-content-tertiary uppercase tracking-wide">
+              {t('new_chat_pick_agent')}
+            </span>
+            <span className="text-[10px] text-content-tertiary">已标注能力 · 场景 · 价格</span>
           </div>
-          {roster.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              onClick={() => startSolo(a.id)}
-              className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-[13px] text-content-secondary hover:bg-surface-2 cursor-pointer transition-colors"
-            >
-              <AgentAvatar agent={a} size={20} />
-              <span className="flex-1 min-w-0 text-left truncate">{a.name || a.id}</span>
-            </button>
-          ))}
+          {roster.map((a) => {
+            const meta = getAgentDisplayMeta(a)
+            return (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => startSolo(a.id)}
+                className="w-full flex items-start gap-2.5 px-2 py-2 rounded-lg text-left hover:bg-surface-2 cursor-pointer transition-colors"
+              >
+                <span className="mt-0.5 flex-shrink-0">
+                  <AgentAvatar agent={a} size={24} />
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[13px] font-semibold text-content">{a.name || a.id}</span>
+                    {meta.badges.map((b, i) => (
+                      <span
+                        key={b}
+                        className={`px-1.5 py-px rounded-full text-[10px] font-medium border leading-4 ${agentBadgeClass(
+                          meta.tone,
+                          i === 0,
+                        )}`}
+                      >
+                        {b}
+                      </span>
+                    ))}
+                  </span>
+                  {meta.useCases.length > 0 && (
+                    <span className="mt-0.5 block text-[11px] text-content-secondary">
+                      适合：{meta.useCases.join(' / ')}
+                    </span>
+                  )}
+                  {meta.summary && (
+                    <span className="mt-0.5 block text-[11px] leading-relaxed text-content-tertiary">
+                      {meta.summary}
+                    </span>
+                  )}
+                  {meta.priceLine && (
+                    <span className="mt-1 block text-[11px] font-medium text-accent">{meta.priceLine}</span>
+                  )}
+                  {meta.priceSub && (
+                    <span className="mt-0.5 block text-[10px] text-content-tertiary">{meta.priceSub}</span>
+                  )}
+                  {meta.note && (
+                    <span className="mt-0.5 block text-[10px] text-content-tertiary">{meta.note}</span>
+                  )}
+                </span>
+              </button>
+            )
+          })}
           <div className="my-1 h-px bg-default" />
           <button
             type="button"

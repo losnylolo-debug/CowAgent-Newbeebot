@@ -71,9 +71,9 @@ const ComposerChip: React.FC<ComposerChipProps> = ({
 
       {open && (
         <div
-          className={`absolute bottom-full mb-1.5 max-h-[380px] overflow-y-auto rounded-xl border border-default bg-elevated shadow-xl z-30 p-1.5 ${
+          className={`absolute bottom-full mb-1.5 overflow-y-auto rounded-xl border border-default bg-elevated shadow-xl z-30 p-1.5 ${
             align === 'end' ? 'right-0' : 'left-0'
-          } ${menuClassName || 'w-80'}`}
+          } ${menuClassName || 'w-80 max-h-[380px]'}`}
         >
           {children}
         </div>

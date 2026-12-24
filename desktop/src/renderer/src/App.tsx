@@ -19,6 +19,7 @@ import { guardDocEditors } from './store/docEditorStore'
 import WorkspacePanel from './components/WorkspacePanel'
 import Lightbox from './components/Lightbox'
 import ConfirmDialog from './components/ConfirmDialog'
+import Snowfall from './components/Snowfall'
 import MarkdownEditor from './components/MarkdownEditor'
 import { initUpdateListener } from './store/updateStore'
 import { isChatConfigured, useOnboardingStore } from './store/onboardingStore'
@@ -41,6 +42,7 @@ import TasksPage from './pages/TasksPage'
 import TaskDetailPage from './pages/tasks/TaskDetailPage'
 import LogsPage from './pages/LogsPage'
 import AgentsPage from './pages/AgentsPage'
+import GuidePage from './pages/GuidePage'
 import ArtifactsPage from './pages/ArtifactsPage'
 import CustomPage, { CustomPageActions } from './pages/CustomPage'
 import MenuEditor from './components/MenuEditor'
@@ -368,6 +370,9 @@ const App: React.FC = () => {
             </button>
           )}
           <div className="flex-1 min-w-0" />
+          <div className="christmas-greeting titlebar-no-drag items-center gap-1 px-2.5 py-1 mr-1 rounded-full text-[11px] font-medium bg-gradient-to-r from-rose-500/10 via-amber-500/10 to-emerald-500/10 border border-amber-500/25 text-content-secondary select-none">
+            🎄 平安夜 · 新年快乐
+          </div>
           {!showProductGate && (
             <div className={isMac ? 'mt-1' : ''}>
               <CustomPageActions />
@@ -409,6 +414,7 @@ const App: React.FC = () => {
             <Route path="/integrations" element={<IntegrationsPage baseUrl={baseUrl} />} />
             <Route path="/channels" element={<Navigate to="/integrations" replace />} />
             <Route path="/agents" element={<AgentsPage baseUrl={baseUrl} />} />
+            <Route path="/guide" element={<GuidePage />} />
             <Route path="/tasks" element={<TasksPage baseUrl={baseUrl} />} />
             <Route path="/task/:id" element={<TaskDetailPage baseUrl={baseUrl} />} />
             <Route path="/settings" element={<SettingsPage baseUrl={baseUrl} onLangChange={handleLangChange} />} />
@@ -428,6 +434,7 @@ const App: React.FC = () => {
       {/* Last: Electron applies -webkit-app-region in document order, ignoring
           z-index, so the drag strips of the headers underneath would otherwise
           swallow clicks on the editor's own header buttons. */}
+      <Snowfall />
       <MarkdownEditor />
     </div>
   )

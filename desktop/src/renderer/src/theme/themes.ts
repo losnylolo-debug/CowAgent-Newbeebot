@@ -85,6 +85,8 @@ export interface Theme {
   identity?: ThemeIdentity
   // Appearance-independent shape tokens.
   shape?: Partial<Record<ShapeKey, string>>
+  // Optional decorative effects owned by the theme (built-in themes only).
+  effects?: { snow?: boolean }
   // Per-appearance colors + wallpaper. A theme.json may instead set one
   // top-level `wallpaper` for both; loading folds it into each appearance.
   light?: ThemeAppearance
@@ -98,6 +100,9 @@ export const THEME_SPEC_VERSION = 1
 // 'default' uses the built-in :root / .dark values in index.css and
 // applies no data-theme attribute nor overrides.
 export const DEFAULT_THEME_ID = 'default'
+
+// Festive theme this build ships as its default (Christmas / New Year 2026).
+export const FESTIVE_THEME_ID = 'christmas'
 
 // 'default' maps to the base :root / .dark values in index.css (no overrides).
 export const DEFAULT_THEME: Theme = {
@@ -270,6 +275,58 @@ const BUILTIN_PALETTES: Theme[] = [
     },
   },
   {
+    id: 'christmas',
+    name: 'Christmas 圣诞新年',
+    preview: { accent: '#c53030', bg: '#fbf8f3', surface: '#ffffff' },
+    effects: { snow: true },
+    light: {
+      colors: {
+        accent: '#c53030',
+        accentHover: '#b02a2a',
+        accentActive: '#962222',
+        accentSoft: 'rgba(197, 48, 48, 0.10)',
+        accentContrast: '#ffffff',
+        bubbleUserBg: '#fde8e6',
+        bubbleUserText: '#7c1d1d',
+        bgBase: '#fbf8f3',
+        bgSurface: '#ffffff',
+        bgSurface2: '#f4f0e8',
+        bgElevated: '#ffffff',
+        bgInset: '#f8f5ef',
+        bgInset2: '#f2ede4',
+        textPrimary: '#1f2a24',
+        textSecondary: '#4a5a50',
+        textTertiary: '#74847a',
+        textDisabled: '#a9b6ad',
+        borderDefault: '#e8e2d7',
+        borderStrong: '#d6cec0',
+        borderSubtle: '#f1ece3',
+      },
+    },
+    dark: {
+      colors: {
+        accent: '#e05a5a',
+        accentHover: '#ec6b6b',
+        accentActive: '#d14545',
+        accentSoft: 'rgba(224, 90, 90, 0.16)',
+        accentContrast: '#ffffff',
+        bubbleUserBg: 'rgba(224, 90, 90, 0.20)',
+        bubbleUserText: '#ffe6e1',
+        bgBase: '#0d1512',
+        bgSurface: '#121d18',
+        bgSurface2: '#182620',
+        bgElevated: '#1b2a23',
+        bgInset: '#111b16',
+        bgInset2: '#16241d',
+        textPrimary: '#f2f7f3',
+        textSecondary: '#c6d5cb',
+        textTertiary: '#8fa398',
+        textDisabled: '#5e7065',
+        ...DARK_BORDERS,
+      },
+    },
+  },
+  {
     id: 'lavender',
     name: 'Lavender',
     preview: { accent: '#8467d8', bg: '#f9f8fc', surface: '#ffffff' },
@@ -408,6 +465,7 @@ function normalizeTheme(raw: unknown): Theme | null {
   if (dark || darkWp) theme.dark = { ...dark, wallpaper: darkWp }
   const logo = isRecord(raw.identity) ? raw.identity.logo : undefined
   if (isImageUrl(logo)) theme.identity = { logo }
+  if (isRecord(raw.effects) && raw.effects.snow === true) theme.effects = { snow: true }
   const p = raw.preview
   theme.preview =
     isRecord(p) && isCssValue(p.accent) && isCssValue(p.bg) && isCssValue(p.surface)

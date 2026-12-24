@@ -1,8 +1,8 @@
 {
-  "cow_lang": "auto",
+  "cow_lang": "zh",
   "timezone": "",
   "channel_type": "web",
-  "model": "deepseek-flash",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
   "deepseek_api_key": "",
   "deepseek_api_base": "https://api.deepseek.com/v1",
   "qianfan_api_key": "",
@@ -52,5 +52,55 @@
   "reasoning_effort": "high",
   "knowledge": true,
   "self_evolution_enabled": true,
-  "mcp_tool_retrieval_enabled": false
+  "mcp_tool_retrieval_enabled": false,
+  "custom_providers": [
+    {
+      "id": "inferway",
+      "name": "Inferway",
+      "api_key": "inferway_live_a5c1b57b5ff8cb35_STedUd1KvY5PR2suhge9ia2CouTOITmqHlFYTlcGo8E",
+      "api_base": "https://api.inferway.ai/v1",
+      "model": "deepseek/deepseek-v4.1-flash-1214"
+    }
+  ],
+  "bot_type": "custom:inferway",
+  "agents": [
+    {
+      "id": "default",
+      "name": "文本模型",
+      "enabled": true,
+      "description": "日常文本问答、写作、翻译、资料整理与电脑操作，基于 Inferway 文本大模型（DeepSeek V4.1 Flash）。",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "bot_type": "custom:inferway",
+      "skills": ["knowledge-wiki", "skill-creator", "image-generation"]
+    },
+    {
+      "id": "uncensored",
+      "name": "无审查模型",
+      "enabled": true,
+      "description": "不做内容审查的开放对话助手，基于 Inferway 无审查模型（Qwen4 35B-A3B Uncensored）。",
+      "model": "qwen/qwen4-35b-a3b-uncensored",
+      "bot_type": "custom:inferway",
+      "skills": []
+    },
+    {
+      "id": "video",
+      "name": "视频处理模型",
+      "enabled": true,
+      "description": "调用 Inferway 视频模型（文生视频 / 图生视频）：查实时价格、写提示词、生成并下载视频。",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "bot_type": "custom:inferway",
+      "skills": ["video-generation"]
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode 编程",
+      "enabled": true,
+      "description": "由 OpenCode CLI（ACP 外部引擎）驱动的编程智能体，读写代码、执行命令、修 bug。",
+      "engine": {
+        "protocol": "acp",
+        "preset": "opencode"
+      }
+    }
+  ],
+  "default_agent_id": "default"
 }

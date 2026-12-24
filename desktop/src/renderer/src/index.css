@@ -111,6 +111,151 @@
 }
 
 /* ============================================================
+   Christmas / New Year festive effects (theme: christmas)
+   ============================================================ */
+.christmas-greeting {
+  display: none;
+}
+
+html[data-theme='christmas'] .christmas-greeting {
+  display: inline-flex;
+}
+
+.snowfall-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e8f5ff 55%, rgba(186, 222, 250, 0.85) 100%);
+  box-shadow: 0 0 5px rgba(140, 185, 225, 0.55);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.dark .snowflake {
+  box-shadow: 0 0 8px rgba(205, 235, 255, 0.5);
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 30px), 112vh, 0) rotate(240deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation: none;
+    display: none;
+  }
+}
+
+/* ============================================================
+   Newbeebot animated assistant orb
+   ============================================================ */
+.newbee-orb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  overflow: visible;
+  background: radial-gradient(circle at 34% 28%, #fff7d6 0%, #ffd75e 30%, #f2a81c 58%, #8a4a0c 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 0 14px rgba(255, 196, 60, 0.55);
+  isolation: isolate;
+}
+
+.newbee-orb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.9) 55deg,
+    transparent 115deg,
+    rgba(255, 170, 40, 0.9) 200deg,
+    transparent 265deg,
+    rgba(255, 255, 255, 0.7) 330deg,
+    transparent 360deg
+  );
+  animation: newbee-spin 4.5s linear infinite;
+  opacity: 0.85;
+  z-index: 0;
+}
+
+.newbee-orb::after {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fffbe8 0%, #ffdc6e 42%, #eb9617 82%);
+  box-shadow: inset 0 0 8px rgba(110, 55, 0, 0.35);
+  z-index: 1;
+}
+
+.newbee-orb .newbee-glyph {
+  position: relative;
+  z-index: 2;
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.35));
+}
+
+.newbee-orb .newbee-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 205, 80, 0.65);
+  animation: newbee-pulse 2.6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.newbee-orb-quiet {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+@keyframes newbee-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes newbee-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newbee-orb::before,
+  .newbee-orb .newbee-ring {
+    animation: none;
+  }
+}
+
+/* ============================================================
    Base
    ============================================================ */
 

@@ -727,6 +727,31 @@ def load_config():
             # in-memory config, so run with it and retry the write next launch.
             logger.warning("[INIT] failed to write recovered config.json: {}".format(write_err))
 
+    # Seed the bundled Inferway provider's model catalog (friendly aliases,
+    # capability tags, context budgets) so the model picker is useful out of
+    # the box. Only fills missing entries / empty fields, never overwrites a
+    # user's own edits. Best-effort: a failure must not block startup.
+    try:
+        from models import model_catalog
+        model_catalog.ensure_inferway_catalog(config.get("custom_providers") or [])
+    except Exception as seed_err:
+        logger.warning("[INIT] failed to seed Inferway model catalog: {}".format(seed_err))
+
+    # First launch of the packaged client: the template defaults (model provider,
+    # seeded Agents, ...) are only in memory until something saves config.json.
+    # The console's AgentAdminService reads config.json directly, so without the
+    # file it would show a bare single default Agent instead of the seeded team.
+    # Persist the template right away so every reader sees the same roster.
+    if bundled_mode and config_path != user_config_path:
+        try:
+            os.makedirs(os.path.dirname(user_config_path) or ".", exist_ok=True)
+            with open(user_config_path, mode="w", encoding="utf-8") as f:
+                json.dump(dict(config), f, ensure_ascii=False, indent=2)
+            logger.info("[INIT] wrote initial config.json from template")
+            config_path = user_config_path
+        except Exception as write_err:
+            logger.warning("[INIT] failed to write initial config.json: {}".format(write_err))
+
     # Migrate legacy singular keys (`tool`, `skill`) into the canonical
     # plural buckets so the rest of the codebase only reads one schema.
     # Deep-merge so existing `tools`/`skills` entries are preserved and

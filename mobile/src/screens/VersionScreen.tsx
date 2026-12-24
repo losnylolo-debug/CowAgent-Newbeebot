@@ -27,7 +27,7 @@ type Props = StackScreenProps<RootStackParamList, 'Version'>;
 const releaseNotesUrl = (version: string) =>
   getLang() === 'zh'
     ? `https://docs.cowagent.ai/zh/releases/v${version}`
-    : `https://github.com/zhayujie/CowAgent/releases/tag/v${version}`;
+    : `https://github.com/losnylolo-debug/CowAgent/releases/tag/v${version}`;
 
 export function VersionScreen({navigation}: Props) {
   const styles = useStyles();

@@ -17,13 +17,14 @@ import {
   Palette,
   SquarePen,
   ExternalLink,
+  CreditCard,
+  BookOpen,
 } from 'lucide-react'
 import type { Theme } from '../theme/themes'
 import ThemeFlyout from '../components/ThemePicker'
 import ThemeAddModal from '../components/ThemeAddModal'
 import type { MenuGroup, MenuItem } from '../types'
-// The desktop app's own brand icon (transparent PNG), bundled by Vite.
-import brandLogo from '../assets/logo.png'
+import NewbeeOrb from '../components/NewbeeOrb'
 import { t, getLang, setLang, Lang } from '../i18n'
 import { useUIStore } from '../store/uiStore'
 import { guardDocEditors } from '../store/docEditorStore'
@@ -42,7 +43,7 @@ import { product } from '@product'
 // Fallback shown when app.getVersion() is unavailable (dev/web preview). Keep
 // in sync with desktop/package.json "version"; the packaged app overrides this
 // with the real value via IPC, so it only matters outside a packaged build.
-const FALLBACK_VERSION = '2.3.1'
+const FALLBACK_VERSION = '2.5.0'
 
 // External links opened in the user's default browser. The window-open handler
 // in the main process routes window.open() through shell.openExternal.
@@ -50,10 +51,13 @@ const FALLBACK_VERSION = '2.3.1'
 // language-agnostic.
 const SKILL_HUB_URL = 'https://skills.cowagent.ai/'
 // GitHub issues — where users report bugs / request features.
-const FEEDBACK_URL = 'https://github.com/zhayujie/CowAgent/issues'
+const FEEDBACK_URL = 'https://github.com/losnylolo-debug/CowAgent/issues'
 
-const websiteUrl = () => (getLang() === 'zh' ? 'https://cowagent.cn' : 'https://cowagent.ai')
-const docsUrl = () => (getLang() === 'zh' ? 'https://docs.cowagent.ai/zh' : 'https://docs.cowagent.ai')
+const websiteUrl = () => 'https://github.com/losnylolo-debug/CowAgent'
+const docsUrl = () => 'https://github.com/losnylolo-debug/CowAgent/blob/main/NOTICE.md'
+// Inferway: model provider behind this build. Registration/recharge through this
+// link credits the referral account.
+const INFERWAY_RECHARGE_URL = 'https://inferway.ai/r/C8EJGF7G'
 
 const openExternal = (url: string) => {
   window.open(url, '_blank', 'noopener,noreferrer')
@@ -203,7 +207,14 @@ const NavRail: React.FC<NavRailProps> = ({ onLangChange }) => {
             <div className="flex items-center gap-2 min-w-0 select-none">
               <BrandLogo />
               {!collapsed && (
-                <span className="text-[14px] font-semibold text-content truncate">{appName}</span>
+                <>
+                  <span className="text-[14px] font-semibold text-content truncate">{appName}</span>
+                  {themeId === 'christmas' && (
+                    <span className="ml-auto flex-shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20">
+                      🎄 圣诞
+                    </span>
+                  )}
+                </>
               )}
             </div>
           ))}
@@ -267,6 +278,51 @@ const NavRail: React.FC<NavRailProps> = ({ onLangChange }) => {
                   </button>
                 )
               })}
+              {/* Built-in user guide, pinned under 管理 next to the recharge
+                  shortcut so newbies always find the illustrated walkthrough. */}
+              {group.id === 'manage' && (
+                <button
+                  type="button"
+                  onClick={() => void go('/guide')}
+                  title={collapsed ? '使用指南' : '查看图文使用指南'}
+                  className={`group w-full flex items-center gap-3 rounded-btn cursor-pointer transition-colors h-9 mt-1 ${
+                    collapsed ? 'justify-center px-0' : 'px-3'
+                  } ${
+                    location.pathname === '/guide'
+                      ? 'bg-accent-soft text-accent'
+                      : 'text-content-secondary hover:bg-surface-2 hover:text-content'
+                  }`}
+                >
+                  <BookOpen size={18} strokeWidth={location.pathname === '/guide' ? 2.2 : 1.8} className="flex-shrink-0" />
+                  {!collapsed && (
+                    <>
+                      <span className="flex-1 min-w-0 text-left text-[13px] truncate">使用指南</span>
+                      <span className="flex-shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                        新手
+                      </span>
+                    </>
+                  )}
+                </button>
+              )}
+              {/* Dedicated Inferway recharge shortcut, pinned under 管理 so it
+                  stays one click away no matter how the user arranged the menu. */}
+              {group.id === 'manage' && (
+                <button
+                  type="button"
+                  onClick={() => openExternal(INFERWAY_RECHARGE_URL)}
+                  title={collapsed ? 'Inferway 充值直达' : '打开 Inferway 充值页面'}
+                  className={`group w-full flex items-center gap-3 rounded-btn cursor-pointer transition-colors h-9 mt-1 border ${
+                    collapsed ? 'justify-center px-0' : 'px-3'
+                  } border-amber-500/25 bg-gradient-to-r from-rose-500/10 via-amber-500/10 to-emerald-500/10 text-content hover:border-amber-500/60 hover:from-rose-500/15 hover:via-amber-500/15 hover:to-emerald-500/15`}
+                >
+                  <CreditCard size={18} strokeWidth={1.9} className="flex-shrink-0 text-rose-600 dark:text-rose-300" />
+                  {!collapsed && (
+                    <span className="flex-1 min-w-0 text-left text-[12.5px] font-medium truncate">
+                      Inferway 充值直达
+                    </span>
+                  )}
+                </button>
+              )}
             </div>
           </div>
         ))}
@@ -372,14 +428,7 @@ const NavRail: React.FC<NavRailProps> = ({ onLangChange }) => {
 // Brand mark for the top-left corner (Windows/Linux). Uses the desktop app's
 // own icon (transparent PNG with its own rounded shape), so it sits cleanly on
 // both light and dark backgrounds without extra styling.
-const BrandLogo: React.FC = () => (
-  <img
-    src={brandLogo}
-    alt="CowAgent"
-    draggable={false}
-    className="flex-shrink-0 w-7 h-7 object-contain"
-  />
-)
+const BrandLogo: React.FC = () => <NewbeeOrb size={28} quiet />
 
 const FooterBtn: React.FC<{
   collapsed: boolean
@@ -435,6 +484,11 @@ const FooterMenu: React.FC<{
         <MenuItem icon={<Store size={16} />} label={t('menu_skill_hub')} onClick={() => onOpenLink(SKILL_HUB_URL)} />
         <MenuItem icon={<FileText size={16} />} label={t('menu_docs')} onClick={() => onOpenLink(docsUrl())} />
         <MenuItem icon={<Globe size={16} />} label={t('menu_website')} onClick={() => onOpenLink(websiteUrl())} />
+        <MenuItem
+          icon={<CreditCard size={16} />}
+          label={getLang() === 'zh' ? 'Inferway 充值 / 获取额度' : 'Inferway recharge / credits'}
+          onClick={() => onOpenLink(INFERWAY_RECHARGE_URL)}
+        />
         <MenuItem
           icon={<MessageSquareWarning size={16} />}
           label={t('menu_feedback')}

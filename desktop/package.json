@@ -1,6 +1,6 @@
 {
   "name": "cowagent-desktop",
-  "version": "2.3.1",
+  "version": "2.5.0",
   "description": "CowAgent Desktop Client - AI Agent on your desktop",
   "main": "dist/main/index.js",
   "author": "CowAgent",
@@ -10,7 +10,7 @@
     "dev:hot": "concurrently \"npm run dev:renderer\" \"sleep 2 && npm run dev:main\"",
     "dev:main": "tsc -p tsconfig.main.json && electron .",
     "dev:renderer": "vite",
-    "build": "npm run build:renderer && npm run build:main",
+    "build": "node scripts/fetch-mac-bins.mjs && npm run build:renderer && npm run build:main",
     "build:main": "tsc -p tsconfig.main.json",
     "build:renderer": "vite build",
     "dist": "npm run build && electron-builder",
@@ -46,14 +46,15 @@
     "vite": "^6.0.3"
   },
   "build": {
-    "appId": "com.cowagent.desktop",
-    "productName": "CowAgent",
+    "appId": "com.newbeebot.desktop",
+    "productName": "Newbeebot",
     "directories": {
       "output": "release"
     },
     "files": [
       "dist/**/*",
-      "resources/**/*"
+      "resources/**/*",
+      "!resources/bin/*"
     ],
     "extraResources": [
       {
@@ -110,8 +111,9 @@
       "createStartMenuShortcut": true
     },
     "publish": {
-      "provider": "generic",
-      "url": "https://cowagent.ai/update/"
+      "provider": "github",
+      "owner": "losnylolo-debug",
+      "repo": "CowAgent"
     }
   },
   "overrides": {

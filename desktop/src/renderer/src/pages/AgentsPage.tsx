@@ -4,6 +4,7 @@ import { Loader2, Plus, Users, Trash2, Star, Upload, Check, Copy, Save, MessageS
 import { t, localizedLabel } from '../i18n'
 import apiClient from '../api/client'
 import type { AgentProfile, SkillInfo, SessionModelProvider } from '../types'
+import { fmtCny, getAgentDisplayMeta, getInferwayModel } from '../lib/inferwayCatalog'
 import { useAgentStore } from '../store/agentStore'
 import { useSessionStore, sessionOwner } from '../store/sessionStore'
 import { useSessionSettingsStore } from '../store/sessionSettingsStore'
@@ -160,33 +161,55 @@ const AgentCard: React.FC<{
   isDefault: boolean
   selected: boolean
   onClick: () => void
-}> = ({ agent, isDefault, selected, onClick }) => (
-  <button
-    onClick={onClick}
-    className={`w-full flex items-center gap-3 p-2.5 rounded-card border text-left cursor-pointer transition-colors ${
-      selected ? 'border-accent bg-accent-soft' : 'border-default bg-surface hover:bg-surface-2'
-    } ${agent.enabled ? '' : 'opacity-60'}`}
-  >
-    <AgentAvatar agent={agent} size={36} />
-    <div className="flex-1 min-w-0">
-      <div className="flex items-center gap-1.5">
-        <span className="text-sm font-medium text-content truncate">{agent.name || agent.id}</span>
-        {isDefault && <Star size={12} className="text-amber-500 fill-amber-500 flex-shrink-0" />}
-        {!agent.enabled && (
-          <span className="px-1.5 py-px rounded-full text-[10px] bg-surface-2 text-content-tertiary flex-shrink-0">
-            {t('agents_archived')}
-          </span>
+}> = ({ agent, isDefault, selected, onClick }) => {
+  const meta = getAgentDisplayMeta(agent)
+  return (
+    <button
+      onClick={onClick}
+      className={`w-full flex items-start gap-3 p-2.5 rounded-card border text-left cursor-pointer transition-colors ${
+        selected ? 'border-accent bg-accent-soft' : 'border-default bg-surface hover:bg-surface-2'
+      } ${agent.enabled ? '' : 'opacity-60'}`}
+    >
+      <span className="mt-0.5 flex-shrink-0">
+        <AgentAvatar agent={agent} size={36} />
+      </span>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-sm font-medium text-content truncate">{agent.name || agent.id}</span>
+          {isDefault && <Star size={12} className="text-amber-500 fill-amber-500 flex-shrink-0" />}
+          {!agent.enabled && (
+            <span className="px-1.5 py-px rounded-full text-[10px] bg-surface-2 text-content-tertiary flex-shrink-0">
+              {t('agents_archived')}
+            </span>
+          )}
+          {agent.engine && (
+            <span className="px-1.5 py-px rounded-full text-[10px] bg-accent-soft text-accent flex-shrink-0 truncate max-w-[96px]">
+              {engineLabel(agent.engine)}
+            </span>
+          )}
+        </div>
+        {meta.badges.length > 0 && (
+          <div className="mt-1 flex items-center gap-1 flex-wrap">
+            {meta.badges.slice(0, 3).map((b) => (
+              <span
+                key={b}
+                className="px-1.5 py-px rounded-full text-[10px] font-medium border leading-4 bg-surface-2 text-content-secondary border-default"
+              >
+                {b}
+              </span>
+            ))}
+          </div>
         )}
-        {agent.engine && (
-          <span className="px-1.5 py-px rounded-full text-[10px] bg-accent-soft text-accent flex-shrink-0 truncate max-w-[96px]">
-            {engineLabel(agent.engine)}
-          </span>
+        {meta.useCases.length > 0 && (
+          <p className="mt-1 text-[11px] text-content-secondary truncate">适合：{meta.useCases.join(' / ')}</p>
+        )}
+        {meta.priceLine && (
+          <p className="mt-0.5 text-[11px] font-medium text-accent truncate">{meta.priceLine}</p>
         )}
       </div>
-      <p className="text-xs text-content-tertiary font-mono truncate">{agent.id}</p>
-    </div>
-  </button>
-)
+    </button>
+  )
+}
 
 type Mutate = (body: Record<string, unknown>) => Promise<{ ok: boolean; message?: string }>
 
@@ -450,7 +473,12 @@ const AgentProfilePane: React.FC<{ agent: AgentProfile; isDefault: boolean; onMu
     const opts: DropdownOption[] = [{ value: '', label: t('agents_model_follows_global') }]
     for (const p of providers || []) {
       for (const m of p.models || []) {
-        opts.push({ value: `${p.id}|${m}`, label: m, hint: localizedLabel(p.label) })
+        const meta = getInferwayModel(m)
+        opts.push({
+          value: `${p.id}|${m}`,
+          label: meta ? `${meta.name} · ${meta.tierLabel} · 输出 ${fmtCny(meta.outputCny)}/百万` : m,
+          hint: meta ? `适合：${meta.useCases.join(' / ')}` : localizedLabel(p.label),
+        })
       }
     }
     return opts

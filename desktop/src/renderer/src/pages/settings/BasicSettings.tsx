@@ -12,6 +12,16 @@ import { PERMISSION_META, PERMISSION_MODE_ORDER, asPermissionMode } from '../../
 import { passwordStrength, type PasswordStrength } from '../../lib/passwordStrength'
 import { CONFIG_FIELD_MAX_STEPS, CONFIG_FIELD_MAX_TOKENS, FOCUS_FIELD_KEY } from '../../lib/configFocus'
 import { COWAGENT_PROVIDER_ID } from '../../components/CowAgentSignIn'
+import {
+  INFERWAY_RECHARGE_URL,
+  INFERWAY_TIER_META,
+  fmtCny,
+  getInferwayModel,
+  isHighPriceModel,
+  modelListPriceText,
+  modelUsdText,
+  priceMultipleVsDefault,
+} from '../../lib/inferwayCatalog'
 
 const PW_STRENGTH_COLOR: Record<PasswordStrength, string> = {
   short: 'text-danger',
@@ -515,11 +525,23 @@ const BasicSettings: React.FC<BasicSettingsProps> = ({
     }))
   const currentMeta = providerMeta(provider)
   const isCustomProvider = isCustomProviderId(provider)
+  const customHasCatalog = isCustomProvider && (currentMeta?.models?.length || 0) > 0
   const selectedModel = CustomModelPicker
     ? model
-    : isCustomProvider || showCustom
-      ? customModel.trim()
-      : model
+    : customHasCatalog
+      ? customModel || model
+      : isCustomProvider || showCustom
+        ? customModel.trim()
+        : model
+  const currentInferwayMeta = getInferwayModel(selectedModel)
+  const customModelOptions = (currentMeta?.models || []).map((m) => {
+    const meta = getInferwayModel(m)
+    return {
+      value: m,
+      label: meta ? `${meta.name} · ${meta.tierLabel} · 输出 ${fmtCny(meta.outputCny)}/百万` : m,
+      hint: meta ? `适合：${meta.useCases.join(' / ')}${meta.discount ? ' · 上线特惠' : ''}` : undefined,
+    }
+  })
   const reasoning = currentMeta?.reasoning_by_model?.[selectedModel] || currentMeta?.reasoning
   const reasoningOptions = reasoning?.supported ? reasoning.options || [] : []
   const reasoningValue = reasoningOptions.some((o) => o.value === reasoningEffort)
@@ -541,6 +563,10 @@ const BasicSettings: React.FC<BasicSettingsProps> = ({
     ...(currentMeta?.models || []).map((m) => ({ value: m, label: m })),
     { value: '__custom__', label: t('config_custom_option') },
   ]
+  // Inferway is the model provider this build ships with; when the active
+  // provider is a custom (OpenAI-compatible) one, offer a recharge link.
+  const showInferwayRecharge = provider.startsWith('custom:') || (config?.bot_type || '').startsWith('custom:')
+  const inferwayRechargeUrl = INFERWAY_RECHARGE_URL
 
   return (
     <div className="grid gap-5">
@@ -569,8 +595,22 @@ const BasicSettings: React.FC<BasicSettingsProps> = ({
           >
             {CustomModelPicker ? (
               <CustomModelPicker value={model} onChange={setModel} />
+            ) : customHasCatalog ? (
+              // A custom provider that ships a seeded catalog (Inferway) gets a
+              // real dropdown with capability/use-case/price hints instead of a
+              // bare free-form input, so a newbie cannot typo an unknown model.
+              <Dropdown
+                value={customModel || model}
+                options={customModelOptions}
+                placeholder={t('config_custom_model_hint')}
+                onChange={(v) => {
+                  setModel(v)
+                  setCustomModel(v)
+                  customModelByProvider.current[provider] = v
+                }}
+              />
             ) : isCustomProvider ? (
-              // Custom providers have no preset catalog: type the model directly.
+              // Catalog-less custom providers: type the model directly.
               <TextInput
                 className="font-mono"
                 value={customModel}
@@ -595,6 +635,68 @@ const BasicSettings: React.FC<BasicSettingsProps> = ({
               </>
             )}
           </Field>
+
+          {/* Current Inferway model card: capability, use cases and price at a glance. */}
+          {currentInferwayMeta && (
+            <div
+              className={`rounded-btn border px-3 py-2.5 text-xs space-y-1 ${
+                isHighPriceModel(selectedModel)
+                  ? 'border-red-500/35 bg-red-500/[0.06]'
+                  : 'border-default bg-inset-2'
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[13px] font-semibold text-content">{currentInferwayMeta.name}</span>
+                <span
+                  className={`px-1.5 py-px rounded-full text-[10px] font-medium border leading-4 ${
+                    INFERWAY_TIER_META[currentInferwayMeta.tier].badgeClass
+                  }`}
+                >
+                  {currentInferwayMeta.tierLabel}
+                </span>
+                {currentInferwayMeta.category === 'uncensored' && (
+                  <span className="px-1.5 py-px rounded-full text-[10px] font-medium border leading-4 bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25">
+                    不拒答
+                  </span>
+                )}
+                {currentInferwayMeta.discount && (
+                  <span className="px-1.5 py-px rounded-full text-[10px] font-medium border leading-4 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25">
+                    上线特惠
+                  </span>
+                )}
+                {currentInferwayMeta.freeQuota && (
+                  <span className="px-1.5 py-px rounded-full text-[10px] font-medium border leading-4 bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25">
+                    每日免费额度
+                  </span>
+                )}
+              </div>
+              <p className="text-content-secondary">适合：{currentInferwayMeta.useCases.join(' / ')}</p>
+              <p className="text-content-tertiary">
+                输入 <b className="font-semibold text-content-secondary">{fmtCny(currentInferwayMeta.inputCny)}</b> · 输出{' '}
+                <b className="font-semibold text-content-secondary">{fmtCny(currentInferwayMeta.outputCny)}</b> / 百万
+                tokens（{modelUsdText(currentInferwayMeta)}）
+                {currentInferwayMeta.discount && modelListPriceText(currentInferwayMeta) && (
+                  <span className="ml-1 text-emerald-700 dark:text-emerald-300">
+                    · {modelListPriceText(currentInferwayMeta)}
+                  </span>
+                )}
+              </p>
+              <p className="text-content-tertiary">
+                {currentInferwayMeta.vision ? '支持图片' : '纯文本'} · 工具调用
+                {currentInferwayMeta.structured ? ' · 结构化输出' : ''} · 上下文 {currentInferwayMeta.context} · 最大输出{' '}
+                {currentInferwayMeta.maxOutput}
+              </p>
+              {currentInferwayMeta.note && (
+                <p className="text-content-tertiary">{currentInferwayMeta.note}</p>
+              )}
+              {isHighPriceModel(selectedModel) && (
+                <p className="text-red-600 dark:text-red-300 font-medium leading-relaxed">
+                  ⚠ 高价提醒：输出价格约为默认模型的 {priceMultipleVsDefault(selectedModel)} 倍。日常聊天建议切回 DeepSeek
+                  V4.1 Flash（输出 ¥1.05 / 百万 tokens），复杂任务再选它。
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Managed API key: hidden by default, click the eye to reveal the
               partially-masked value (e.g. sk-1****9aL7). Editable in place; if
@@ -649,6 +751,21 @@ const BasicSettings: React.FC<BasicSettingsProps> = ({
                 <ArrowRight size={13} />
               </span>
             </button>
+          )}
+
+          {showInferwayRecharge && (
+            <a
+              href={inferwayRechargeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full flex items-center justify-between gap-2 rounded-btn border border-amber-500/30 bg-gradient-to-r from-rose-500/10 via-amber-500/10 to-emerald-500/10 px-3 py-2.5 text-xs font-medium text-content hover:border-amber-500/60 cursor-pointer transition-colors"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <span className="text-sm">💳</span>
+                额度不足？Inferway 充值直达（支持支付宝）
+              </span>
+              <ArrowRight size={13} className="flex-shrink-0 text-content-tertiary" />
+            </a>
           )}
 
           <SaveRow

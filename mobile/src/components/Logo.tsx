@@ -1,20 +1,22 @@
 import React from 'react';
-import Svg, {Circle, Path} from 'react-native-svg';
+import Svg, {Circle, Ellipse, Path, Rect} from 'react-native-svg';
 
-const GREEN = '#5FCE72';
+const AMBER = '#F4BD3A';
+const DARK = '#2A1C0C';
+const STRIPE = '#FFD75E';
 
-/** The CowAgent mark, drawn as a vector so it stays sharp at any size. */
+/** The Newbeebot mark: a golden bee tile, drawn as a vector so it stays sharp at any size. */
 export function Logo({size}: {size: number}) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 100 100">
-      <Circle cx={50} cy={50} r={50} fill={GREEN} />
-      <Path
-        fill="#fff"
-        d="M51 79.2H26.2c-1.6 0-2.4-1.3-1.5-2.6l3.5-5.2c.8-1.2.8-2.6.1-3.8A29.5 29.5 0 1 1 51 79.2Z"
-      />
-      <Circle cx={37.9} cy={43.8} r={3.8} fill={GREEN} />
-      <Circle cx={63.2} cy={43.8} r={3.8} fill={GREEN} />
-      <Path fill={GREEN} d="M41.6 55.9h18.6c.6 0 1 .5.9 1.1a10.2 10.2 0 0 1-20.4 0c-.1-.6.3-1.1.9-1.1Z" />
+    <Svg width={size} height={size} viewBox="0 0 64 64">
+      <Rect x={0} y={0} width={64} height={64} rx={16} fill={AMBER} />
+      <Ellipse cx={20} cy={23} rx={13} ry={8} fill="#ffffff" opacity={0.9} transform="rotate(-28 20 23)" />
+      <Ellipse cx={44} cy={23} rx={13} ry={8} fill="#ffffff" opacity={0.9} transform="rotate(28 44 23)" />
+      <Ellipse cx={32} cy={37} rx={15} ry={19} fill={DARK} />
+      <Path d="M18 31h28M17 39h30M20 47h24" stroke={STRIPE} strokeWidth={5.5} strokeLinecap="round" />
+      <Circle cx={26} cy={28} r={2.4} fill="#ffffff" />
+      <Circle cx={38} cy={28} r={2.4} fill="#ffffff" />
+      <Path d="M27 17l-4-6M37 17l4-6" stroke={DARK} strokeWidth={2.6} strokeLinecap="round" />
     </Svg>
   );
 }
