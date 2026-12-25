@@ -13,7 +13,7 @@
 | Agent | 用途 | 模型 / 引擎 |
 | --- | --- | --- |
 | 文本模型（默认） | 日常问答、写作、翻译、资料整理 | `deepseek/deepseek-v4.1-flash-1214` |
-| 无审查模型 | 小说创作、角色扮演、开放对话（有每日免费额度） | `qwen/qwen4-35b-a3b-uncensored` |
+| 不拒答大模型 | 小说创作、角色扮演、开放对话（有每日免费额度） | `qwen/qwen4-35b-a3b-uncensored` |
 | 视频处理模型 | 文生视频 / 图生视频（聚合 `video-generation` 技能，先报价后生成） | `deepseek/deepseek-v4.1-flash-1214` + Inferway 视频模型 |
 | OpenCode 编程 | 外部编程智能体（ACP） | OpenCode CLI |
 

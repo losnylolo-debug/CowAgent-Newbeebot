@@ -75,9 +75,9 @@
     },
     {
       "id": "uncensored",
-      "name": "无审查模型",
+      "name": "不拒答大模型",
       "enabled": true,
-      "description": "不做内容审查的开放对话助手，基于 Inferway 无审查模型（Qwen4 35B-A3B Uncensored）。",
+      "description": "不做内容审查的开放对话助手，基于 Inferway 不拒答大模型（Qwen4 35B-A3B Uncensored）。",
       "model": "qwen/qwen4-35b-a3b-uncensored",
       "bot_type": "custom:inferway",
       "skills": []

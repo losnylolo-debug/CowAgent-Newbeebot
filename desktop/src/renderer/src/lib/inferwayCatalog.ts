@@ -322,7 +322,7 @@ export const INFERWAY_MODELS: Record<string, InferwayModelMeta> = {
       "角色扮演",
       "开放对话"
     ],
-    "summary": "低价无审查，适合开放对话",
+    "summary": "低价不拒答，适合开放对话",
     "inputUsd": 0.15,
     "outputUsd": 0.5,
     "cachedUsd": 0.045,
@@ -693,7 +693,7 @@ export const INFERWAY_MODELS: Record<string, InferwayModelMeta> = {
       "角色扮演",
       "安全研究"
     ],
-    "summary": "Inferway 自托管，256K 上下文无审查",
+    "summary": "Inferway 自托管，256K 上下文不拒答",
     "inputUsd": 0.35,
     "outputUsd": 2.1,
     "cachedUsd": 0.07,
@@ -726,7 +726,7 @@ export const INFERWAY_MODELS: Record<string, InferwayModelMeta> = {
       "角色扮演",
       "安全研究"
     ],
-    "summary": "中档无审查，适合小说与角色扮演",
+    "summary": "中档不拒答，适合小说与角色扮演",
     "inputUsd": 1.2,
     "outputUsd": 2.2,
     "cachedUsd": 0.28,
@@ -759,7 +759,7 @@ export const INFERWAY_MODELS: Record<string, InferwayModelMeta> = {
       "角色扮演",
       "长文写作"
     ],
-    "summary": "长文创作向的无审查版本",
+    "summary": "长文创作向的不拒答版本",
     "inputUsd": 2.0,
     "outputUsd": 4.0,
     "cachedUsd": 0.2,

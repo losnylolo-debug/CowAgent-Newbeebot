@@ -66,7 +66,7 @@ node <base_dir>/scripts/video.mjs '{"action":"models"}'
 | `alibaba/happywan-480p` | 480p | 2–30s | 文生 | 0.035 | 便宜长片 |
 | `alibaba/wan-3.0-480p` | 480p | 2–30s | 文生 / 首尾帧 / 参考图 | 0.041 | 均衡，支持图生 |
 | `minimax/h3-2k` | 2K (2688x1536) | 4–15s | 文生 / 首尾帧 / 参考图 | 0.056 | 要 2K 选它 |
-| `inferway/minimax-h3-uncensored-768p` | 768p | 5–10s | 仅文生 | 0.06 | 无审查；不支持 aspect_ratio，用 width/height |
+| `inferway/minimax-h3-uncensored-768p` | 768p | 5–10s | 仅文生 | 0.06 | 不拒答；不支持 aspect_ratio，用 width/height |
 | `alibaba/happywan-720p` | 720p | 2–30s | 文生 | 0.07 | |
 | `alibaba/wan-3.0-720p` | 720p | 2–30s | 文生 / 首尾帧 / 参考图 | 0.082 | 720p 主力 |
 | `alibaba/wan-2.7-720p` | 720p | 2–15s | 文生 | 0.066 | |

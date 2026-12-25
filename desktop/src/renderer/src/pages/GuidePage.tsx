@@ -79,7 +79,7 @@ const STEPS = [
   },
   {
     title: '新建对话，选 Agent',
-    desc: '点「+ 新对话」，按用途选：文本模型 / 无审查模型 / 视频处理模型 / OpenCode 编程。每个选项都标了适合场景和价格。',
+    desc: '点「+ 新对话」，按用途选：文本模型 / 不拒答大模型 / 视频处理模型 / OpenCode 编程。每个选项都标了适合场景和价格。',
   },
   {
     title: '选模型，先看价格标签',
@@ -191,7 +191,7 @@ const GuidePage: React.FC = () => {
               <Sparkles size={16} className="text-amber-500" /> 4 个 Agent 按用途选
             </div>
             <p className="text-xs leading-relaxed text-content-secondary">
-              文本模型（日常首选）、无审查模型（小说 / 角色扮演，有每日免费额度）、视频处理模型（先报价后生成）、
+              文本模型（日常首选）、不拒答大模型（小说 / 角色扮演，有每日免费额度）、视频处理模型（先报价后生成）、
               OpenCode 编程（内置引擎）。
             </p>
           </div>

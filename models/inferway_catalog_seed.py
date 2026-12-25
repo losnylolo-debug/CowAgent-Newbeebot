@@ -88,7 +88,7 @@ INFERWAY_MODEL_SEED = [
     },
     {
         "name": "z-ai/glm-5.3-flash-uncensored",
-        "alias": "GLM-5.3 Flash Uncensored（无审查）",
+        "alias": "GLM-5.3 Flash Uncensored（不拒答）",
         "capabilities": [
             "text",
             "vision"
@@ -98,7 +98,7 @@ INFERWAY_MODEL_SEED = [
     },
     {
         "name": "deepseek/deepseek-v4.1-uncensored",
-        "alias": "DeepSeek V4.1 Uncensored（无审查）",
+        "alias": "DeepSeek V4.1 Uncensored（不拒答）",
         "capabilities": [
             "text",
             "vision"
@@ -196,7 +196,7 @@ INFERWAY_MODEL_SEED = [
     },
     {
         "name": "inferway/qwen3.8-27b-uncensored",
-        "alias": "Qwen3.8 27B Uncensored（无审查）",
+        "alias": "Qwen3.8 27B Uncensored（不拒答）",
         "capabilities": [
             "text",
             "vision"
@@ -206,7 +206,7 @@ INFERWAY_MODEL_SEED = [
     },
     {
         "name": "z-ai/glm-5.3-uncensored",
-        "alias": "GLM-5.3 Uncensored（无审查）",
+        "alias": "GLM-5.3 Uncensored（不拒答）",
         "capabilities": [
             "text"
         ],
@@ -215,7 +215,7 @@ INFERWAY_MODEL_SEED = [
     },
     {
         "name": "moonshotai/kimi-k3.1-pro-uncensored",
-        "alias": "Kimi K3.1 Pro Uncensored（无审查）",
+        "alias": "Kimi K3.1 Pro Uncensored（不拒答）",
         "capabilities": [
             "text",
             "vision"
