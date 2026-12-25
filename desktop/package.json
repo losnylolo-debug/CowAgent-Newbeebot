@@ -1,9 +1,9 @@
 {
-  "name": "cowagent-desktop",
-  "version": "2.6.1",
-  "description": "CowAgent Desktop Client - AI Agent on your desktop",
+  "name": "newbeebot-desktop",
+  "version": "2.6.2",
+  "description": "Newbeebot Desktop Client - AI Agent on your desktop",
   "main": "dist/main/index.js",
-  "author": "CowAgent",
+  "author": "Newbeebot",
   "license": "MIT",
   "scripts": {
     "dev": "npm run build && electron .",
@@ -113,7 +113,7 @@
     "publish": {
       "provider": "github",
       "owner": "losnylolo-debug",
-      "repo": "CowAgent"
+      "repo": "Newbeebot"
     }
   },
   "overrides": {
