@@ -10,6 +10,8 @@ export interface AppRelease {
   version: string;
   /** The APK on Android; iOS has none. */
   file: string;
+  /** Where the APK is downloaded from; defaults to the feed's host. */
+  downloadUrl?: string;
   size: number;
   /** Base64 SHA-512 of the APK. */
   sha512: string;
@@ -74,6 +76,10 @@ export const appMarket: string | undefined = MARKETS[installer];
 
 // Both sites list the same releases; Chinese users try the one in China first.
 const HOSTS = ['https://cowagent.ai', 'https://cowagent.cn'];
+// Newbeebot publishes its own Android builds on GitHub, so phones update from our releases
+// instead of the upstream site's feed.
+const ANDROID_FEED_URL = 'https://github.com/losnylolo-debug/CowAgent/releases/latest/download/android.json';
+const ANDROID_DOWNLOAD_BASE = 'https://github.com/losnylolo-debug/CowAgent/releases/download';
 // Checked on every launch, and on return to the foreground once this long has passed.
 const RECHECK_MS = 6 * 60 * 60 * 1000;
 const TIMEOUT_MS = 10_000;
@@ -160,25 +166,72 @@ async function fetchFeed(host: string): Promise<AppRelease | null> {
   }
 }
 
-/** The newest release if it is newer than this app; throws when neither site answers. */
+async function fetchAndroidFeed(): Promise<AppRelease | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    // The query keeps a cached redirect to an older release from hiding a newer one.
+    const res = await fetch(`${ANDROID_FEED_URL}?t=${Date.now()}`, {
+      signal: controller.signal,
+      headers: {Accept: 'application/json'},
+    });
+    if (res.status === 404) {
+      return null;
+    }
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const body = await res.json();
+    if (
+      !body ||
+      typeof body !== 'object' ||
+      typeof body.version !== 'string' ||
+      typeof body.file !== 'string' ||
+      typeof body.sha512 !== 'string'
+    ) {
+      throw new Error('Unexpected release feed');
+    }
+    const version = body.version.replace(/^v/i, '');
+    const downloadUrl =
+      typeof body.url === 'string' && /^https:\/\//.test(body.url)
+        ? body.url
+        : `${ANDROID_DOWNLOAD_BASE}/v${version}/${encodeURIComponent(body.file)}`;
+    return {
+      version,
+      file: body.file,
+      downloadUrl,
+      size: Number(body.size) || 0,
+      sha512: body.sha512,
+      host: ANDROID_DOWNLOAD_BASE,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The newest release if it is newer than this app; throws when the feed cannot be reached. */
 export async function checkAppUpdate(): Promise<AppRelease | null> {
   if (!appUpdatesSupported()) {
     return null;
   }
-  const hosts = getLang() === 'zh' ? [...HOSTS].reverse() : HOSTS;
   let latest: AppRelease | null = null;
-  let failure: unknown = null;
-  for (const host of hosts) {
-    try {
-      latest = await fetchFeed(host);
-      failure = null;
-      break;
-    } catch (e) {
-      failure = e;
+  if (Platform.OS === 'android' && !fromStore && !appMarket) {
+    latest = await fetchAndroidFeed();
+  } else {
+    const hosts = getLang() === 'zh' ? [...HOSTS].reverse() : HOSTS;
+    let failure: unknown = null;
+    for (const host of hosts) {
+      try {
+        latest = await fetchFeed(host);
+        failure = null;
+        break;
+      } catch (e) {
+        failure = e;
+      }
     }
-  }
-  if (failure) {
-    throw failure;
+    if (failure) {
+      throw failure;
+    }
   }
   lastChecked = Date.now();
   const order = latest ? compareVersions(latest.version, appVersion) : -1;
@@ -253,7 +306,8 @@ export async function installAppUpdate(): Promise<void> {
   if (!release || !native || phase === 'downloading') {
     return;
   }
-  const url = `${release.host}/update/${encodeURIComponent(release.file)}?lang=${langQuery()}`;
+  const url =
+    release.downloadUrl ?? `${release.host}/update/${encodeURIComponent(release.file)}?lang=${langQuery()}`;
   listenForDownloadProgress();
   useDownloadStore.getState().start(UPDATE_ID, url, release.file, release.size);
   useAppUpdate.setState({prompt: true, phase: 'downloading', error: null});

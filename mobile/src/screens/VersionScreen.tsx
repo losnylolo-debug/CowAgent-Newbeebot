@@ -4,7 +4,7 @@ import {Pressable, ScrollView, Text, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ActionButton} from '../components/settings';
 import {PageHeader} from '../components/ui';
-import {getLang, tr, trf} from '../i18n';
+import {tr, trf} from '../i18n';
 import {openWebPage} from '../navigation/openWeb';
 import type {RootStackParamList} from '../navigation/types';
 import {describeConnectError} from '../store/serverStore';
@@ -23,11 +23,9 @@ import {useAgentVersion} from '../update/useAgentVersion';
 
 type Props = StackScreenProps<RootStackParamList, 'Version'>;
 
-/** Chinese readers get the docs site's release page; everyone else the GitHub release. */
+/** Release notes live on the GitHub release this app updates from. */
 const releaseNotesUrl = (version: string) =>
-  getLang() === 'zh'
-    ? `https://docs.cowagent.ai/zh/releases/v${version}`
-    : `https://github.com/losnylolo-debug/CowAgent/releases/tag/v${version}`;
+  `https://github.com/losnylolo-debug/CowAgent/releases/tag/v${version}`;
 
 export function VersionScreen({navigation}: Props) {
   const styles = useStyles();
