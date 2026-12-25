@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   PanelLeftClose,
@@ -51,10 +51,10 @@ const FALLBACK_VERSION = '2.5.0'
 // language-agnostic.
 const SKILL_HUB_URL = 'https://skills.cowagent.ai/'
 // GitHub issues — where users report bugs / request features.
-const FEEDBACK_URL = 'https://github.com/losnylolo-debug/CowAgent/issues'
+const FEEDBACK_URL = 'https://github.com/losnylolo-debug/Newbeebot/issues'
 
-const websiteUrl = () => 'https://github.com/losnylolo-debug/CowAgent'
-const docsUrl = () => 'https://github.com/losnylolo-debug/CowAgent/blob/main/NOTICE.md'
+const websiteUrl = () => 'https://github.com/losnylolo-debug/Newbeebot'
+const docsUrl = () => 'https://github.com/losnylolo-debug/Newbeebot/blob/main/NOTICE.md'
 // Inferway: model provider behind this build. Registration/recharge through this
 // link credits the referral account.
 const INFERWAY_RECHARGE_URL = 'https://inferway.ai/r/C8EJGF7G'

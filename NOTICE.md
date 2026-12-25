@@ -1,4 +1,4 @@
-﻿# Newbeebot 定制版说明（基于 CowAgent 2.5.0 · 内置 Inferway）
+# Newbeebot 定制版说明（基于 CowAgent 2.5.0 · 内置 Inferway）
 
 本仓库是 [zhayujie/CowAgent](https://github.com/zhayujie/CowAgent) 的定制发行版，遵循上游 **MIT License**（见 `LICENSE`，版权归原作者所有）。MIT 协议允许修改、改名和再发布，但须保留原版权与许可声明；本仓库保留了上游 `LICENSE` 并在安装包内附带一份。产品对外名称改为 **Newbeebot**，仅表示本定制发行版的名称，不代表上游官方。
 
@@ -33,7 +33,7 @@
 
 ## 更新服务
 - 自动更新源：本仓库的 GitHub Releases
-  `https://github.com/losnylolo-debug/CowAgent/releases/latest/download/`
+  `https://github.com/losnylolo-debug/Newbeebot/releases/latest/download/`
 
 ## 快捷入口
 - 左侧「管理 → Inferway 充值直达」
