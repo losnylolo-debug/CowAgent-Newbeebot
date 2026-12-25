@@ -1,4 +1,4 @@
-// Inferway model catalog metadata: capabilities, use cases and prices.
+﻿// Inferway model catalog metadata: capabilities, use cases and prices.
 // Prices come from https://api.inferway.ai/v1/models (effective launch price)
 // and https://inferway.ai/zh/models (CNY list price, captured 2026-12-24).
 // CNY launch prices are converted at the site's USD:CNY = 1:7 ratio.
@@ -40,7 +40,7 @@ export interface InferwayModelMeta {
   discount?: boolean
 }
 
-export const INFERWAY_RECHARGE_URL = 'https://inferway.ai/r/C3AB1ZNM'
+export const INFERWAY_RECHARGE_URL = 'https://inferway.ai/r/C8EJGF7G'
 
 export const INFERWAY_MODELS: Record<string, InferwayModelMeta> = {
   "deepseek/deepseek-v4.1-flash-1214": {

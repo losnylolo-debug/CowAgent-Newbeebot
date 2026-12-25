@@ -1,4 +1,4 @@
-# Newbeebot 定制版说明（基于 CowAgent 2.5.0 · 内置 Inferway）
+﻿# Newbeebot 定制版说明（基于 CowAgent 2.5.0 · 内置 Inferway）
 
 本仓库是 [zhayujie/CowAgent](https://github.com/zhayujie/CowAgent) 的定制发行版，遵循上游 **MIT License**（见 `LICENSE`，版权归原作者所有）。MIT 协议允许修改、改名和再发布，但须保留原版权与许可声明；本仓库保留了上游 `LICENSE` 并在安装包内附带一份。产品对外名称改为 **Newbeebot**，仅表示本定制发行版的名称，不代表上游官方。
 
@@ -7,7 +7,7 @@
 - 默认文本模型：`deepseek/deepseek-v4.1-flash-1214`
 - 默认界面语言：中文
 - 首次启动无需配置 API Key（已内置体验 Key，属于共享体验额度，长期使用建议注册自己的 Inferway 账号并充值）
-- Inferway 注册/充值入口：https://inferway.ai/r/C3AB1ZNM （支持支付宝，国内直连）
+- Inferway 注册/充值入口：https://inferway.ai/r/C8EJGF7G （支持支付宝，国内直连）
 
 ## 预置 Agent（按模型应用分类）
 | Agent | 用途 | 模型 / 引擎 |

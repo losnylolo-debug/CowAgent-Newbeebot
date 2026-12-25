@@ -1,4 +1,4 @@
----
+﻿---
 name: video-generation
 description: Generate AI videos through Inferway's video models (Wan 3.0, Seedance 2.5, MiniMax H3, HappyWan 等) — text-to-video and image-to-video from the Interactions API. Use when the user asks to create, generate, make, draw, animate a video/短视频/AI视频/文生视频/图生视频/宣传片, or to check, poll, download, list, or cancel a video generation task.
 ---
@@ -115,7 +115,7 @@ node <base_dir>/scripts/video.mjs '{"action":"models"}'
 
 | 错误码 / 现象 | 处理 |
 | --- | --- |
-| `payment_required` / `video_requires_purchased_funds` | 余额不足或赠金不能用于视频 → 让用户到 https://inferway.ai/r/C3AB1ZNM 充值 |
+| `payment_required` / `video_requires_purchased_funds` | 余额不足或赠金不能用于视频 → 让用户到 https://inferway.ai/r/C8EJGF7G 充值 |
 | `rate_limited` (429) | 稍等再试，同参数重试时带上同一个 `idempotency_key` |
 | `model_unavailable` (503) | 换一个模型或稍后重试 |
 | `mode_unavailable` (422) | 该模型只接受文本，去掉图片参数 |

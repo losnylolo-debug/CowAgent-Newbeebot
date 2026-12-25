@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+﻿import React, { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   PanelLeftClose,
@@ -57,7 +57,7 @@ const websiteUrl = () => 'https://github.com/losnylolo-debug/CowAgent'
 const docsUrl = () => 'https://github.com/losnylolo-debug/CowAgent/blob/main/NOTICE.md'
 // Inferway: model provider behind this build. Registration/recharge through this
 // link credits the referral account.
-const INFERWAY_RECHARGE_URL = 'https://inferway.ai/r/C3AB1ZNM'
+const INFERWAY_RECHARGE_URL = 'https://inferway.ai/r/C8EJGF7G'
 
 const openExternal = (url: string) => {
   window.open(url, '_blank', 'noopener,noreferrer')
