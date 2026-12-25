@@ -5,7 +5,7 @@
 > - Windows 安装包：见 [Releases](https://github.com/losnylolo-debug/CowAgent/releases)
 > - 定制说明：见 [NOTICE.md](./NOTICE.md)
 > - 图文指南：应用内左侧「管理 → 使用指南」
-> - 注册/充值（支持支付宝）：https://inferway.ai/r/C8EJGF7G
+> - 注册/充值（支持支付宝）：https://inferway.ai/r/C3AB1ZNM
 
 <p align="center"><img src="https://github.com/user-attachments/assets/eca9a9ec-8534-4615-9e0f-96c5ac1d10a3" alt="CowAgent" width="420" /></p>
 

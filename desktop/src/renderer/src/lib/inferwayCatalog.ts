@@ -40,7 +40,7 @@ export interface InferwayModelMeta {
   discount?: boolean
 }
 
-export const INFERWAY_RECHARGE_URL = 'https://inferway.ai/r/C8EJGF7G'
+export const INFERWAY_RECHARGE_URL = 'https://inferway.ai/r/C3AB1ZNM'
 
 export const INFERWAY_MODELS: Record<string, InferwayModelMeta> = {
   "deepseek/deepseek-v4.1-flash-1214": {

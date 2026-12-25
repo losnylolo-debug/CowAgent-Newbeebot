@@ -424,6 +424,46 @@ function renderAgentDetail() {
     }
 }
 
+/* Preset animated assistant icons: 100 GIFs shipped under /assets/assistant-icons/.
+   Picking one stages that GIF as the Agent's avatar through the same upload path
+   a manual file pick takes, so presets need no backend of their own. */
+const ASSISTANT_ICON_PRESETS = Array.from({ length: 100 }, (_, i) => `assistant-icon-${String(i + 1).padStart(3, '0')}.gif`);
+// Which preset each surface last offered: the edit pane keys by Agent id, the
+// create modal keeps one staged pick.
+const _editAvatarPresets = {};
+let _createAvatarPreset = '';
+
+function assistantIconPickerHTML(selected) {
+    const cells = ASSISTANT_ICON_PRESETS.map(name => `
+            <button type="button" class="agent-avatar-preset${name === selected ? ' is-selected' : ''}" data-icon="${name}" title="${name}">
+                <img loading="lazy" src="/assets/assistant-icons/${name}" alt="">
+            </button>`).join('');
+    return `
+        <div class="agent-avatar-presets-label">${escapeHtml(t('agents_avatar_presets'))}</div>
+        <div class="agent-avatar-presets">${cells}</div>`;
+}
+
+// Mark the clicked tile and hand its name to `onPick`. Selection is repainted
+// per tile so the grid itself is not rebuilt (which would restart 100 GIFs).
+function bindAssistantIconPicker(box, onPick) {
+    const grid = box.querySelector('.agent-avatar-presets');
+    if (!grid) return;
+    grid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.agent-avatar-preset');
+        if (!btn) return;
+        grid.querySelectorAll('.agent-avatar-preset.is-selected').forEach(b => b.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+        onPick(btn.dataset.icon);
+    });
+}
+
+// Preset GIF -> File, so presets flow through the existing upload code path.
+function assistantIconPresetFile(name) {
+    return fetch(`/assets/assistant-icons/${name}`)
+        .then(r => { if (!r.ok) throw new Error('icon fetch failed'); return r.blob(); })
+        .then(blob => new File([blob], name, { type: 'image/gif' }));
+}
+
 /* A live preview beside an upload button, in the page's own styling rather than
    a raw file input. The default is the Agent's initial; uploading swaps it for
    the chosen image. `onUpload` may be null when the Agent does not exist yet
@@ -438,6 +478,7 @@ function renderAvatarPicker(containerId, agent, onUpload) {
                 <i class="fas fa-arrow-up-from-bracket"></i><span>${escapeHtml(t('agents_avatar_upload'))}</span>
                 <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
             </button>` : ''}
+            ${assistantIconPickerHTML(_editAvatarPresets[agent.id])}
         </div>`;
     const upload = box.querySelector('.agent-avatar-upload');
     if (upload && onUpload) {
@@ -445,6 +486,10 @@ function renderAvatarPicker(containerId, agent, onUpload) {
         upload.addEventListener('click', () => input.click());
         input.addEventListener('change', () => onUpload(input.files && input.files[0]));
     }
+    bindAssistantIconPicker(box, (name) => {
+        _editAvatarPresets[agent.id] = name;
+        assistantIconPresetFile(name).then(onUpload).catch(() => {});
+    });
 }
 
 /* Flattened for the styled dropdown: one row per model, its provider carried in
@@ -1133,6 +1178,7 @@ function renderCreateAvatarPicker() {
                 <i class="fas fa-arrow-up-from-bracket"></i><span>${escapeHtml(t('agents_avatar_upload'))}</span>
                 <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
             </button>
+            ${assistantIconPickerHTML(_createAvatarPreset)}
         </div>`;
     const upload = box.querySelector('.agent-avatar-upload');
     const input = upload.querySelector('input');
@@ -1140,9 +1186,18 @@ function renderCreateAvatarPicker() {
     input.addEventListener('change', () => {
         const file = input.files && input.files[0];
         if (!file) return;
+        _createAvatarPreset = '';
         if (_pendingCreateAvatar && _pendingCreateAvatar.url) URL.revokeObjectURL(_pendingCreateAvatar.url);
         _pendingCreateAvatar = { file, url: URL.createObjectURL(file) };
         renderCreateAvatarPicker();
+    });
+    bindAssistantIconPicker(box, (name) => {
+        _createAvatarPreset = name;
+        assistantIconPresetFile(name).then(file => {
+            if (_pendingCreateAvatar && _pendingCreateAvatar.url) URL.revokeObjectURL(_pendingCreateAvatar.url);
+            _pendingCreateAvatar = { file, url: URL.createObjectURL(file) };
+            renderCreateAvatarPicker();
+        }).catch(() => {});
     });
 }
 

@@ -7,7 +7,7 @@
 - 默认文本模型：`deepseek/deepseek-v4.1-flash-1214`
 - 默认界面语言：中文
 - 首次启动无需配置 API Key（已内置体验 Key，属于共享体验额度，长期使用建议注册自己的 Inferway 账号并充值）
-- Inferway 注册/充值入口：https://inferway.ai/r/C8EJGF7G （支持支付宝，国内直连）
+- Inferway 注册/充值入口：https://inferway.ai/r/C3AB1ZNM （支持支付宝，国内直连）
 
 ## 预置 Agent（按模型应用分类）
 | Agent | 用途 | 模型 / 引擎 |
