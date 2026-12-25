@@ -25,7 +25,7 @@ type Props = StackScreenProps<RootStackParamList, 'Version'>;
 
 /** Release notes live on the GitHub release this app updates from. */
 const releaseNotesUrl = (version: string) =>
-  `https://github.com/losnylolo-debug/CowAgent/releases/tag/v${version}`;
+  `https://github.com/losnylolo-debug/Newbeebot/releases/tag/v${version}`;
 
 export function VersionScreen({navigation}: Props) {
   const styles = useStyles();

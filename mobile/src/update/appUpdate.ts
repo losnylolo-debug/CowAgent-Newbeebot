@@ -78,8 +78,8 @@ export const appMarket: string | undefined = MARKETS[installer];
 const HOSTS = ['https://cowagent.ai', 'https://cowagent.cn'];
 // Newbeebot publishes its own Android builds on GitHub, so phones update from our releases
 // instead of the upstream site's feed.
-const ANDROID_FEED_URL = 'https://github.com/losnylolo-debug/CowAgent/releases/latest/download/android.json';
-const ANDROID_DOWNLOAD_BASE = 'https://github.com/losnylolo-debug/CowAgent/releases/download';
+const ANDROID_FEED_URL = 'https://github.com/losnylolo-debug/Newbeebot/releases/latest/download/android.json';
+const ANDROID_DOWNLOAD_BASE = 'https://github.com/losnylolo-debug/Newbeebot/releases/download';
 // Checked on every launch, and on return to the foreground once this long has passed.
 const RECHECK_MS = 6 * 60 * 60 * 1000;
 const TIMEOUT_MS = 10_000;
