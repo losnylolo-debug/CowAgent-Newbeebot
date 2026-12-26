@@ -233,6 +233,51 @@ const CopyIdButton: React.FC<{ id: string }> = ({ id }) => {
   )
 }
 
+// The 100 preset animated assistant icons shipped with the backend under
+// channel/web/static/assistant-icons/ (served at /assets/assistant-icons/).
+// Picking one stages that GIF through the same avatar-upload path a manual
+// file pick takes, so presets need no backend of their own.
+const ASSISTANT_ICON_PRESETS = Array.from(
+  { length: 100 },
+  (_, i) => `assistant-icon-${String(i + 1).padStart(3, '0')}.gif`,
+)
+
+const presetIconFile = async (name: string): Promise<File> => {
+  const res = await fetch(apiClient.getFileUrl(`/assets/assistant-icons/${name}`))
+  if (!res.ok) throw new Error('icon fetch failed')
+  const blob = await res.blob()
+  return new File([blob], name, { type: blob.type || 'image/gif' })
+}
+
+const PresetIconGrid: React.FC<{ selected: string; onPick: (name: string) => void }> = ({
+  selected,
+  onPick,
+}) => (
+  <div className="mt-3">
+    <p className="text-xs text-content-tertiary mb-1.5">{t('agents_avatar_presets')}</p>
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-1.5 max-h-44 overflow-y-auto p-1 rounded-lg border border-strong">
+      {ASSISTANT_ICON_PRESETS.map((name) => (
+        <button
+          key={name}
+          type="button"
+          title={name}
+          onClick={() => onPick(name)}
+          className={`p-0 rounded-lg border-2 cursor-pointer leading-none transition-transform hover:scale-105 ${
+            selected === name ? 'border-accent' : 'border-transparent'
+          }`}
+        >
+          <img
+            src={apiClient.getFileUrl(`/assets/assistant-icons/${name}`)}
+            alt=""
+            loading="lazy"
+            className="w-full aspect-square object-cover rounded-md block"
+          />
+        </button>
+      ))}
+    </div>
+  </div>
+)
+
 // The editor: identity header, tab bar, one pane at a time. Each pane owns the
 // full remaining height so long content (a skill library, a core file) has
 // room instead of stacking into one endless form.
@@ -256,6 +301,28 @@ const AgentDetail: React.FC<{
     setBusy(true)
     try {
       const res = await apiClient.uploadAgentAvatar(agent.id, file)
+      if (res.status === 'success') {
+        await useAgentStore.getState().refresh()
+      } else {
+        setAvatarStatus(res.message || t('agents_avatar_failed'))
+        setTimeout(() => setAvatarStatus(''), 2400)
+      }
+    } catch {
+      setAvatarStatus(t('agents_avatar_failed'))
+      setTimeout(() => setAvatarStatus(''), 2400)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // A preset animated icon: fetch the GIF and hand it through the same
+  // upload path the manual file pick takes.
+  const [presetIcon, setPresetIcon] = useState('')
+  const onPickPreset = async (name: string) => {
+    setPresetIcon(name)
+    setBusy(true)
+    try {
+      const res = await apiClient.uploadAgentAvatar(agent.id, await presetIconFile(name))
       if (res.status === 'success') {
         await useAgentStore.getState().refresh()
       } else {
@@ -360,6 +427,9 @@ const AgentDetail: React.FC<{
             )}
           </div>
         </div>
+
+        {/* Preset animated icons under the upload button. */}
+        <PresetIconGrid selected={presetIcon} onPick={onPickPreset} />
 
         {/* Tab bar */}
         <div className="flex items-center gap-1 mt-4 border-b border-default">
@@ -966,6 +1036,7 @@ const CreateAgentModal: React.FC<{
   // here and uploaded right after a successful create.
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [avatarPreview, setAvatarPreview] = useState('')
+  const [presetIcon, setPresetIcon] = useState('')
   const avatarInputRef = useRef<HTMLInputElement>(null)
   const mutate = useAgentStore((s) => s.mutate)
   const engine = useEngineDraft(null, true)
@@ -981,6 +1052,7 @@ const CreateAgentModal: React.FC<{
       setError('')
       setAvatarFile(null)
       setAvatarPreview('')
+      setPresetIcon('')
       engine.reset(null, true)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1006,6 +1078,20 @@ const CreateAgentModal: React.FC<{
     if (avatarPreview) URL.revokeObjectURL(avatarPreview)
     setAvatarFile(file)
     setAvatarPreview(URL.createObjectURL(file))
+  }
+
+  // A preset animated icon: fetch the GIF and stage it as the avatar, exactly
+  // like a manual file pick would.
+  const onPickPreset = async (name: string) => {
+    setPresetIcon(name)
+    try {
+      const file = await presetIconFile(name)
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview)
+      setAvatarFile(file)
+      setAvatarPreview(URL.createObjectURL(file))
+    } catch {
+      /* keep the previous pick */
+    }
   }
 
   // Derive an id from the name, matching the web console's slug (lowercase,
@@ -1105,6 +1191,8 @@ const CreateAgentModal: React.FC<{
           </button>
           <p className="text-xs text-content-tertiary flex-1">{t('agents_avatar_hint')}</p>
         </div>
+        {/* Preset animated icons under the upload button. */}
+        <PresetIconGrid selected={presetIcon} onPick={onPickPreset} />
       </div>
       <div>
         <div className="mb-1.5 flex items-center gap-1.5">

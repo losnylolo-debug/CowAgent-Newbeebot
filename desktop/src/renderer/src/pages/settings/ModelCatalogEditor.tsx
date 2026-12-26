@@ -21,12 +21,13 @@ import { INFERWAY_TIER_META, fmtCny, getInferwayModel } from '../../lib/inferway
 // - A custom provider has no presets (`seed` is empty), so every row is an
 //   override and nothing is ever tombstoned.
 
-const CAPABILITIES: ModelCapability[] = ['text', 'vision', 'image', 'video', 'embedding', 'asr', 'tts']
+const CAPABILITIES: ModelCapability[] = ['text', 'vision', 'image', 'video', 'game', 'embedding', 'asr', 'tts']
 
 const CAP_TAG_KEYS: Record<ModelCapability, string> = {
   text: 'models_cap_tag_text',
   vision: 'models_cap_tag_vision',
   video: 'models_cap_tag_video',
+  game: 'models_cap_tag_game',
   image: 'models_cap_tag_image',
   embedding: 'models_cap_tag_embedding',
   asr: 'models_cap_tag_asr',
@@ -36,7 +37,7 @@ const CAP_TAG_KEYS: Record<ModelCapability, string> = {
 // Capabilities with no notion of a text budget: an embedding/image/asr/tts model
 // has no context window or max output, so those inputs are hidden for a row
 // tagged only with these.
-const UNBUDGETED: ModelCapability[] = ['embedding', 'image', 'asr', 'tts']
+const UNBUDGETED: ModelCapability[] = ['embedding', 'image', 'asr', 'tts', 'game']
 
 // A draft row keeps the numeric budgets as strings so an empty field means
 // "unset" rather than 0; they are coerced back to numbers on save.

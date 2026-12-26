@@ -622,8 +622,11 @@ class AgentAdminService:
             # The default Agent is the one the console's model setting is for. A
             # second answer here would mean two places to change it and no way
             # to tell which is in force, so promotion drops the Agent's own.
+            # Only an explicitly passed model triggers the check: an avatar-only
+            # or name-only update leaves model untouched and must not be judged
+            # by it, or uploading an avatar to the default Agent would fail.
             becomes_default = make_default or agent_id == registry.default_agent_id
-            if new_model and becomes_default:
+            if model is not None and new_model and becomes_default:
                 if make_default:
                     new_model = new_bot_type = None
                 else:

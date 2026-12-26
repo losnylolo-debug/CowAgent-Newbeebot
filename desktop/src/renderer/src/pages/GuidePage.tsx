@@ -79,7 +79,7 @@ const STEPS = [
   },
   {
     title: '新建对话，选 Agent',
-    desc: '点「+ 新对话」，按用途选：文本模型 / 不拒答大模型 / 视频处理模型 / OpenCode 编程。每个选项都标了适合场景和价格。',
+    desc: '点「+ 新对话」，按用途选：文本模型 / 不拒答大模型 / 视频处理模型 / 游戏制作模型 / OpenCode 编程。每个选项都标了适合场景和价格。',
   },
   {
     title: '选模型，先看价格标签',
@@ -126,6 +126,10 @@ const FAQS = [
   {
     q: '视频生成怎么收费？',
     a: '视频处理模型会先查实时价格并给出报价，你确认后才调用视频模型，按生成秒数计费。',
+  },
+  {
+    q: '做小游戏要花钱吗？',
+    a: '游戏制作模型默认「本地直出」：直接生成单个 HTML5 游戏文件，离线可玩，0 元。要用国内引擎（Qwen Code / CodeBuddy / Kimi / iFlow）或海外平台（Higgsfield 等）时会先说明价格，你同意才会用；海外平台目前暂未接通支付。',
   },
   {
     q: '支持哪些系统？',
@@ -180,6 +184,38 @@ const GuidePage: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-btn bg-white/10 text-white text-sm font-medium border border-white/20 hover:bg-white/15 cursor-pointer transition-colors"
             >
               <BookOpen size={15} /> 查看全部模型与价格
+            </button>
+          </div>
+        </section>
+
+        {/* Downloads */}
+        <section className="rounded-xl border border-default bg-surface p-5">
+          <h2 className="text-lg font-bold text-content mb-1">安装包下载（两个云盘）</h2>
+          <p className="text-xs text-content-tertiary mb-4">
+            Windows / macOS / 安卓全平台安装包，两个云盘任选，内容一致（Newbeebot 2.6.1）。
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              onClick={() => openExternal('https://pan.123pan.cn/s/O6LO22bo4N71')}
+              className="text-left rounded-lg border border-default bg-inset-2 p-3.5 hover:border-accent cursor-pointer transition-colors"
+            >
+              <div className="text-sm font-semibold text-content flex items-center gap-2">
+                <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">国内高速</span>
+                123 云盘
+              </div>
+              <div className="mt-1 text-xs text-accent break-all">pan.123pan.cn/s/O6LO22bo4N71</div>
+              <div className="mt-1 text-[11px] text-content-tertiary">免提取码、永久有效、游客可直接下载</div>
+            </button>
+            <button
+              onClick={() => openExternal('https://github.com/losnylolo-debug/Newbeebot/releases')}
+              className="text-left rounded-lg border border-default bg-inset-2 p-3.5 hover:border-accent cursor-pointer transition-colors"
+            >
+              <div className="text-sm font-semibold text-content flex items-center gap-2">
+                <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-bold">开源</span>
+                GitHub Releases
+              </div>
+              <div className="mt-1 text-xs text-accent break-all">github.com/losnylolo-debug/Newbeebot/releases</div>
+              <div className="mt-1 text-[11px] text-content-tertiary">含 Win exe / Mac 双 dmg / 安卓 apk，源码 MIT 开源</div>
             </button>
           </div>
         </section>

@@ -1,6 +1,6 @@
 {
   "name": "newbeebot-desktop",
-  "version": "2.6.2",
+  "version": "2.7.0",
   "description": "Newbeebot Desktop Client - AI Agent on your desktop",
   "main": "dist/main/index.js",
   "author": "Newbeebot",

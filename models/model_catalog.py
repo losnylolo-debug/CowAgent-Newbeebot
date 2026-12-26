@@ -54,7 +54,7 @@ LEGACY_CATALOG_KEY = "provider_model_catalog"
 # a conversational model: only text-tagged entries appear in the main-model
 # (chat) dropdown and the conversation switcher. A model may hold several
 # tags (e.g. text + vision for a VL model).
-VALID_CAPABILITIES = ("text", "vision", "video", "image", "embedding", "asr", "tts")
+VALID_CAPABILITIES = ("text", "vision", "video", "image", "embedding", "asr", "tts", "game")
 DEFAULT_CAPABILITIES = ["text"]
 
 # Optional display name for a custom provider's model (e.g. "DeepSeek-Flash"

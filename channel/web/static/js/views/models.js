@@ -2592,12 +2592,13 @@ function openCodexSetup() {
 
 // Mirrors models/model_catalog.py VALID_CAPABILITIES. "text" drives the main
 // model dropdown, the rest route a model into the matching tool position.
-const MODEL_CATALOG_CAPABILITIES = ['text', 'vision', 'image', 'video', 'embedding', 'asr', 'tts'];
+const MODEL_CATALOG_CAPABILITIES = ['text', 'vision', 'image', 'video', 'game', 'embedding', 'asr', 'tts'];
 
 const MODEL_CATALOG_TAG_KEYS = {
     text: 'models_tag_chat',
     vision: 'models_tag_vision',
     video: 'models_tag_video',
+    game: 'models_tag_game',
     image: 'models_tag_image',
     embedding: 'models_tag_embedding',
     asr: 'models_tag_asr',
@@ -2607,7 +2608,7 @@ const MODEL_CATALOG_TAG_KEYS = {
 // Capabilities with no notion of a text budget: an embedding model is scored
 // on dimensions and a TTS/ASR one on audio, so offering "context window" for
 // them would invite values that mean nothing.
-const MODEL_CATALOG_UNBUDGETED = ['embedding', 'image', 'asr', 'tts'];
+const MODEL_CATALOG_UNBUDGETED = ['embedding', 'image', 'asr', 'tts', 'game'];
 
 // Draft rows keyed by modal prefix, so the two editors never share state.
 const catalogDrafts = {};

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>{{TITLE}}</title>
+<style>
+  :root { --bg:#111827; --panel:#1f2937; --tile:#374151; --text:#f9fafb; --muted:#9ca3af; --accent:#f59e0b; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; overscroll-behavior:none; }
+  #app { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; gap:12px; }
+  header { width:100%; max-width:440px; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
+  h1 { margin:0; font-size:22px; letter-spacing:.5px; }
+  .score { text-align:right; font-size:13px; color:var(--muted); line-height:1.5; }
+  .score b { color:var(--text); font-size:16px; }
+  #board { width:100%; max-width:440px; aspect-ratio:1; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,1fr); gap:8px; background:var(--panel); border-radius:14px; padding:8px; touch-action:none; }
+  .cell { border-radius:10px; background:var(--tile); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:clamp(20px, 6vw, 38px); transition: transform .08s ease; }
+  .cell[data-v="2"]    { background:#374151; color:#e5e7eb; }
+  .cell[data-v="4"]    { background:#4b5563; color:#f9fafb; }
+  .cell[data-v="8"]    { background:#f59e0b; color:#111827; }
+  .cell[data-v="16"]   { background:#f97316; color:#111827; }
+  .cell[data-v="32"]   { background:#ef4444; color:#fff; }
+  .cell[data-v="64"]   { background:#dc2626; color:#fff; }
+  .cell[data-v="128"]  { background:#10b981; color:#052e16; }
+  .cell[data-v="256"]  { background:#059669; color:#ecfdf5; }
+  .cell[data-v="512"]  { background:#3b82f6; color:#eff6ff; }
+  .cell[data-v="1024"] { background:#8b5cf6; color:#f5f3ff; }
+  .cell[data-v="2048"] { background:#facc15; color:#422006; box-shadow:0 0 24px rgba(250,204,21,.55); }
+  .cell.pop { transform: scale(1.08); }
+  .bar { width:100%; max-width:440px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  button { border:0; border-radius:10px; padding:10px 16px; font-size:14px; font-weight:600; background:var(--accent); color:#111827; cursor:pointer; }
+  button.ghost { background:var(--panel); color:var(--text); }
+  #hint { font-size:12px; color:var(--muted); }
+  #over { position:fixed; inset:0; background:rgba(17,24,39,.82); display:flex; align-items:center; justify-content:center; text-align:center; z-index:9; }
+  #over[hidden] { display:none; }
+  #over .box { background:var(--panel); border-radius:16px; padding:24px 28px; min-width:220px; }
+  #over h2 { margin:0 0 6px; font-size:24px; }
+  #over p { margin:0 0 16px; color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>{{TITLE}}</h1>
+    <div class="score">分数 <b id="score">0</b><br>最高 <b id="best">0</b></div>
+  </header>
+  <div id="board" aria-label="2048 棋盘"></div>
+  <div class="bar">
+    <button id="restart" class="ghost">重新开始</button>
+    <span id="hint">滑动屏幕 / 方向键</span>
+  </div>
+</div>
+<div id="over" hidden>
+  <div class="box">
+    <h2 id="overTitle">没有可走的了</h2>
+    <p>本局得分 <b id="overScore">0</b></p>
+    <button id="again">再来一局</button>
+  </div>
+</div>
+<script>
+(() => {
+  const N = 4;
+  const board = document.getElementById('board');
+  const elScore = document.getElementById('score');
+  const elBest = document.getElementById('best');
+  const elOver = document.getElementById('over');
+  const elOverTitle = document.getElementById('overTitle');
+  const elOverScore = document.getElementById('overScore');
+  const BEST_KEY = '{{SLUG}}-2048-best';
+
+  let grid, score, best, over, won, cells;
+
+  const readBest = () => { try { return Number(localStorage.getItem(BEST_KEY) || 0) || 0; } catch (_) { return 0; } };
+  const writeBest = (v) => { try { localStorage.setItem(BEST_KEY, String(v)); } catch (_) {} };
+
+  function buildBoard() {
+    board.innerHTML = '';
+    cells = [];
+    for (let i = 0; i < N * N; i++) {
+      const d = document.createElement('div');
+      d.className = 'cell';
+      board.appendChild(d);
+      cells.push(d);
+    }
+  }
+
+  const empties = () => {
+    const out = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!grid[r][c]) out.push([r, c]);
+    return out;
+  };
+
+  function addRandom() {
+    const e = empties();
+    if (!e.length) return false;
+    const [r, c] = e[Math.floor(Math.random() * e.length)];
+    grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+    return true;
+  }
+
+  function render() {
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const el = cells[r * N + c];
+      const v = grid[r][c];
+      if (v) { el.dataset.v = String(v); el.textContent = String(v); }
+      else { delete el.dataset.v; el.textContent = ''; }
+    }
+    elScore.textContent = String(score);
+    elBest.textContent = String(best);
+  }
+
+  function slideLeft(line) {
+    const a = line.filter(v => v);
+    const out = [];
+    let gain = 0;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] === a[i + 1]) { out.push(a[i] * 2); gain += a[i] * 2; i++; }
+      else out.push(a[i]);
+    }
+    while (out.length < N) out.push(0);
+    return { out, gain };
+  }
+
+  function movesLeft() {
+    if (empties().length) return true;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const v = grid[r][c];
+      if (c < N - 1 && grid[r][c + 1] === v) return true;
+      if (r < N - 1 && grid[r + 1][c] === v) return true;
+    }
+    return false;
+  }
+
+  function move(dir) {
+    if (over) return;
+    const before = JSON.stringify(grid);
+    let gain = 0;
+    if (dir === 'left' || dir === 'right') {
+      for (let r = 0; r < N; r++) {
+        let line = grid[r].slice();
+        if (dir === 'right') line.reverse();
+        const res = slideLeft(line);
+        gain += res.gain;
+        if (dir === 'right') res.out.reverse();
+        grid[r] = res.out;
+      }
+    } else {
+      for (let c = 0; c < N; c++) {
+        let line = [grid[0][c], grid[1][c], grid[2][c], grid[3][c]];
+        if (dir === 'down') line.reverse();
+        const res = slideLeft(line);
+        gain += res.gain;
+        if (dir === 'down') res.out.reverse();
+        for (let r = 0; r < N; r++) grid[r][c] = res.out[r];
+      }
+    }
+    if (JSON.stringify(grid) === before) return;
+    score += gain;
+    if (score > best) { best = score; writeBest(best); }
+    addRandom();
+    render();
+    if (!won && grid.flat().some(v => v >= 2048)) {
+      won = true;
+      elOverTitle.textContent = '达成 2048！继续挑战更高分';
+      elOverScore.textContent = String(score);
+      elOver.hidden = false;
+      document.getElementById('again').textContent = '继续玩';
+    } else if (!movesLeft()) {
+      over = true;
+      elOverTitle.textContent = '没有可走的了';
+      elOverScore.textContent = String(score);
+      elOver.hidden = false;
+      document.getElementById('again').textContent = '再来一局';
+    }
+  }
+
+  function reset() {
+    grid = Array.from({ length: N }, () => Array(N).fill(0));
+    score = 0; over = false; won = false;
+    best = readBest();
+    addRandom(); addRandom();
+    elOver.hidden = true;
+    render();
+  }
+
+  // keyboard
+  window.addEventListener('keydown', (e) => {
+    const map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+    const dir = map[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    move(dir);
+  });
+
+  // touch / mouse swipe
+  let sx = 0, sy = 0, tracking = false;
+  const pt = (e) => (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]) || e;
+  board.addEventListener('touchstart', (e) => { const p = pt(e); sx = p.clientX; sy = p.clientY; tracking = true; }, { passive: true });
+  board.addEventListener('touchend', (e) => {
+    if (!tracking) return;
+    tracking = false;
+    const p = pt(e);
+    const dx = p.clientX - sx, dy = p.clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  }, { passive: true });
+  board.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+  board.addEventListener('mousedown', (e) => { sx = e.clientX; sy = e.clientY; tracking = true; });
+  window.addEventListener('mouseup', (e) => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  });
+
+  document.getElementById('restart').addEventListener('click', reset);
+  document.getElementById('again').addEventListener('click', () => {
+    if (won && !over) { elOver.hidden = true; return; }
+    reset();
+  });
+
+  buildBoard();
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -754,7 +754,7 @@ export type ModelEntry = string | ModelOption
 
 // Capability tags a catalog model carries: which tool positions it appears
 // in. "text" marks a conversational model (main-model / switcher candidate).
-export type ModelCapability = 'text' | 'vision' | 'video' | 'image' | 'embedding' | 'asr' | 'tts'
+export type ModelCapability = 'text' | 'vision' | 'video' | 'image' | 'embedding' | 'asr' | 'tts' | 'game'
 
 // One user-managed entry in a provider's model catalog.
 export interface ModelCatalogEntry {
